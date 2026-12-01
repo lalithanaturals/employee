@@ -570,7 +570,7 @@ window.addEventListener('hashchange',route);
 
 /* ---------- start ---------- */
 /* ---------- Google Sheet connection ---------- */
-const SCRIPT_URL='';   // Apps Script web app URL (ends in /exec). Left blank: the app asks for it once.
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbx5uXZdC3Vi1c70TNhgM2BhHZKtWsPMtT6s_zPt4tV44KoEiSs6cbG-YlnaXj_zqkDD/exec';   // Apps Script web app URL (ends in /exec). Left blank: the app asks for it once.
 const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
 const apiUrl=()=>SCRIPT_URL||lsGet('lnsb_url')||'';
 const SES={pin:lsGet('lnsb_pin')||''};
