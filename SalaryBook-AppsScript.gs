@@ -10,9 +10,9 @@
  *    e.g. "LN Salary Book".
  * 2. Extensions > Apps Script. Delete what is in Code.gs and paste in
  *    EVERYTHING in this file.
- * 3. Change ADMIN_PIN and MANAGER_PIN below (at least 6 digits each, and
- *    different from each other). You can change them later from the app's
- *    Setup screen too.
+ * 3. Leave ADMIN_PIN and MANAGER_PIN below as they are: the first time you
+ *    open the app it asks you to choose both PINs (6–12 digits). You can
+ *    change them later from the app's Setup screen.
  * 4. Click Deploy > New deployment.
  *      - Gear icon next to "Select type" > Web app.
  *      - Execute as: Me.
@@ -56,8 +56,24 @@ function doGet() { return json_({ ok: true, app: 'ln-salary-book' }); }
 function doPost(e) {
   let req;
   try { req = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, error: 'Bad request' }); }
-  if (/^change-me/.test(pin_('ADMIN')) || /^change-me/.test(pin_('MANAGER')))
-    return json_({ ok: false, code: 'setup', error: 'Set ADMIN_PIN and MANAGER_PIN in the Apps Script first, then deploy a new version.' });
+  const unset = /^change-me/.test(pin_('ADMIN')) || /^change-me/.test(pin_('MANAGER'));
+  if (req.action === 'status') return json_({ ok: true, needsSetup: unset });
+  if (unset) {
+    // First run: the owner chooses both PINs from the app; nobody else ever sees them.
+    if (req.action === 'init') {
+      const lock = LockService.getScriptLock(); lock.waitLock(10000);
+      try {
+        if (!/^change-me/.test(pin_('ADMIN'))) return json_({ ok: false, error: 'PINs are already set' });
+        const a = String(req.adminPin || ''), m = String(req.managerPin || '');
+        if (!/^\d{6,12}$/.test(a) || !/^\d{6,12}$/.test(m)) return json_({ ok: false, error: 'Use 6 to 12 digits for each PIN' });
+        if (a === m) return json_({ ok: false, error: 'Admin and manager PINs must be different' });
+        const p = PropertiesService.getScriptProperties();
+        p.setProperty('ADMIN_PIN', a); p.setProperty('MANAGER_PIN', m);
+        return json_({ ok: true });
+      } finally { lock.releaseLock(); }
+    }
+    return json_({ ok: false, code: 'setup', error: 'Choose your PINs to finish setting up.' });
+  }
   const cache = CacheService.getScriptCache();
   const fails = Number(cache.get('fails') || 0);
   if (fails >= 10) return json_({ ok: false, code: 'locked', error: 'Too many wrong PINs. Try again in 10 minutes.' });

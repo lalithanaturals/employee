@@ -564,7 +564,7 @@ document.addEventListener('input',ev=>{const t=ev.target;
 document.addEventListener('change',ev=>{const t=ev.target;if(t.matches('input[type=file][data-kind]'))upload(t);
  else if(t.id==='restoreF')restoreFile(t);
  else if(t.matches('input[data-perm]')&&adm()){const perms={...DPERM,...(S.cfg.perms||{}),[t.dataset.perm]:t.checked};S.cfg={...S.cfg,perms};S.db.doc('p/config').set({...S.cfg}).then(()=>toast('Manager access updated'),()=>{toast('Could not save',true);t.checked=!t.checked})}});
-document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;if(f.id==='lf')login(f);else if(f.id==='ef')saveEmp(f);else if(f.id==='pf')savePay(f);else if(f.id==='cf')saveCyc(f)});
+document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;if(f.id==='lf')login(f);else if(f.id==='sf')setupPins(f);else if(f.id==='ef')saveEmp(f);else if(f.id==='pf')savePay(f);else if(f.id==='cf')saveCyc(f)});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},0));
 window.addEventListener('hashchange',route);
 
@@ -610,6 +610,19 @@ function backup(){const blob=new Blob([JSON.stringify({app:'ln-salary-book',expo
 async function restoreFile(inp){const f=inp.files[0];inp.value='';if(!f)return;let d;try{d=JSON.parse(await f.text());d=d.docs||d}catch{toast('That is not a Salary Book backup',true);return}
  const n=Object.keys(d).length,emps=Object.keys(d).filter(k=>k.startsWith('employees/')).length;if(!n){toast('That backup is empty',true);return}S.restore=d;
  modal(`<div class="sheet small">${mh('Restore backup?')}<p>${n} records, ${emps} employees. Everything now in the Google Sheet will be replaced, on every phone.</p><div class="mf"><span class="sp"></span><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="doRestore">Replace everything</button></div></div>`)}
+function setupView(msg){
+ $('#main').innerHTML=`<form class="login" id="sf"><h1>Choose your PINs</h1><p class="mute">One-time setup. The admin PIN opens everything; the manager PIN opens only what you allow in Setup. Use 6–12 digits, and keep them different.</p>
+ <label class="f"><span>Admin PIN (yours)</span><input class="pin" name="a" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" required></label>
+ <label class="f"><span>Admin PIN again</span><input class="pin" name="a2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" required></label>
+ <label class="f"><span>Manager PIN</span><input class="pin" name="m" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" required></label>
+ <p class="err" id="serr">${esc(msg||'')}</p><button class="btn big" type="submit">Save PINs and open</button></form>`}
+async function setupPins(f){const fd=new FormData(f),a=String(fd.get('a')).trim(),m=String(fd.get('m')).trim(),err=$('#serr');
+ if(!/^\d{6,12}$/.test(a)||!/^\d{6,12}$/.test(m)){err.textContent='Use 6 to 12 digits for each PIN.';return}
+ if(a!==String(fd.get('a2')).trim()){err.textContent='The two admin PINs don’t match.';return}
+ if(a===m){err.textContent='Admin and manager PINs must be different.';return}
+ f.querySelector('[type=submit]').disabled=true;
+ try{await api({action:'init',adminPin:a,managerPin:m});SES.pin=a;lsSet('lnsb_pin',a);start(await api({action:'pull'}));toast('PINs saved. Give your manager the manager PIN.')}
+ catch(e){f.querySelector('[type=submit]').disabled=false;err.textContent=e.message}}
 function loginView(msg){
  const needUrl=!apiUrl();
  $('#main').innerHTML=`<form class="login" id="lf"><h1>${needUrl?'Connect your Google Sheet':'Enter your PIN'}</h1>
@@ -622,7 +635,7 @@ async function login(f){const fd=new FormData(f),err=$('#lerr'),btn=f.querySelec
  if(fd.has('url')){const u=String(fd.get('url')).trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){err.textContent='That doesn’t look like an Apps Script web app URL.';return}lsSet('lnsb_url',u)}
  SES.pin=String(fd.get('pin')||'').trim();btn.disabled=true;err.textContent='';
  try{const j=await api({action:'pull'});if(fd.get('keep'))lsSet('lnsb_pin',SES.pin);start(j)}
- catch(e){btn.disabled=false;SES.pin='';if(fd.has('url')&&e.code!=='pin'&&e.code!=='setup')lsSet('lnsb_url',null);err.textContent=e.code==='net'||e instanceof TypeError?'Could not reach the Google Script. Check the URL and that it is deployed for “Anyone”.':e.message}}
+ catch(e){btn.disabled=false;SES.pin='';if(e.code==='setup'){setupView();return}if(fd.has('url')&&e.code!=='pin'&&e.code!=='setup')lsSet('lnsb_url',null);err.textContent=e.code==='net'||e instanceof TypeError?'Could not reach the Google Script. Check the URL and that it is deployed for “Anyone”.':e.message}}
 function start(j){
  S.role=j.role;S.uid=j.role;S.db=makeDb();$('#outBtn').hidden=false;
  const L=(ref,key,fn)=>{ref.onSnapshot(s=>{fn(s);S.loaded[key]=true;schedule()})};
@@ -647,7 +660,8 @@ function start(j){
  window.addEventListener('online',pull)}
 async function init(){
  const msg=sessionStorage.getItem('lnsb_msg');sessionStorage.removeItem('lnsb_msg');
- if(!apiUrl()||!SES.pin){loginView(msg);return}
+ if(!apiUrl()){loginView(msg);return}
+ if(!SES.pin){try{if((await api({action:'status'})).needsSetup){setupView();return}}catch{}loginView(msg);return}
  $('#main').innerHTML=empty('Opening your salary book…','');
  try{start(await api({action:'pull'}))}catch(e){if(e.code==='pin'||e.code==='setup'){SES.pin='';lsSet('lnsb_pin',null);loginView(e.message)}else $('#main').innerHTML=empty('Can’t reach the Google Sheet','Check your internet connection. The app will try again.','<button class="btn" data-act="retry">Try again</button>')}}
 init();
