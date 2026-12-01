@@ -2,6 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Staff Salary Book</title>
+<meta name="theme-color" content="#0d6b63">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Salary Book">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -33,6 +39,15 @@ nav a:hover{color:#fff}
 nav a[aria-current]{background:#fff;color:var(--brand2)}
 .preview{background:var(--accent);color:#1a1300;padding:10px max(4vw,16px);display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:600}
 .preview[hidden]{display:none}
+.hr{display:flex;align-items:center;gap:8px}
+.sync{font-size:12px;font-weight:600;color:rgb(255 255 255/.8);white-space:nowrap}
+.sync.off{color:#ffd27a}
+.outb{min-height:36px;border-radius:999px;border:1px solid rgb(255 255 255/.4);background:transparent;color:#fff;font-weight:700;padding:0 14px;cursor:pointer}
+.login{max-width:400px;margin:6vh auto;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:var(--sh);display:grid;gap:16px}
+.login h1{font-size:30px}
+.pin{font-size:28px;letter-spacing:.4em;text-align:center;font-weight:800}
+.pdocs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:720px){.sync{display:none}}
 .preview button{min-height:36px;border-radius:999px;border:0;padding:0 14px;background:#1a1300;color:#fff;font-weight:700;cursor:pointer}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:52px}
 .sw:last-child{border-bottom:0}
@@ -176,7 +191,7 @@ summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:
 .tb small{display:block;font-size:11px;color:var(--mute);font-weight:500;padding:0 4px;overflow:hidden;max-width:80px}
 .x{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);cursor:pointer;font-size:13px}
 .up{display:grid;place-items:center;width:84px;height:84px;border-radius:10px;border:1px solid var(--line);cursor:pointer;font-size:13px;font-weight:700;color:var(--blue);text-align:center;padding:4px;background:var(--card)}
-.photo .slot{border:0;padding:0}
+.photo .slot{border:0;padding:0;flex:none}
 .photo .tb,.photo .up{width:96px;height:96px;border-radius:50%}
 .lb{position:fixed;inset:0;z-index:80;background:rgb(0 0 0/.85);display:grid;place-items:center;padding:16px;cursor:zoom-out}
 .lb img{max-width:100%;max-height:100%;border-radius:8px}
@@ -214,6 +229,7 @@ pre,.scroll{overflow-x:auto}
 <header class="top">
  <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="28" height="22" rx="6" fill="#fff" fill-opacity=".18"/><rect x="2" y="5" width="28" height="22" rx="6" fill="none" stroke="#fff" stroke-width="2"/><path d="M11 11h10M11 15h10M14 11c4 0 4 8 0 8l6 5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Salary Book<span id="roleTag" class="tag" hidden></span></div>
  <nav id="nav" aria-label="Sections"></nav>
+ <div class="hr"><span id="sync" class="sync" hidden></span><button id="outBtn" class="outb" data-act="signout" hidden aria-label="Lock app">Lock</button></div>
 </header>
 <div id="pv" class="preview" hidden><span>You’re seeing what your manager sees.</span><button data-act="exitPv">Back to admin</button></div>
 <main id="main"><div class="empty"><h2>Opening your salary book…</h2></div></main>
@@ -235,7 +251,7 @@ const daysIn=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
 const fmtD=d=>{const x=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d||''));return x?`${+x[3]} ${MON[+x[2]-1]} ${x[1]}`:String(d||'')};
 const fmtTs=t=>{const d=new Date(+t);return isNaN(d)?'':`${d.getDate()} ${MON[d.getMonth()]}, ${d.getHours()%12||12}:${pad(d.getMinutes())} ${d.getHours()<12?'am':'pm'}`};
 const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-const blobUrl=id=>'/_blob/'+encodeURIComponent(id);
+const okThumb=t=>typeof t==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(t);
 const now=new Date(),curM=now.getFullYear()+'-'+pad(now.getMonth()+1),todayISO=curM+'-'+pad(now.getDate());
 const DEF={rent:{},divisor:30,woRate:0.5,cycleStart:11,history:[]};
 const PAL=['#e6261f','#0a5cff','#ffb400','#00a05a','#8a3ffc','#ff7eb6','#08bdba'];
@@ -307,7 +323,7 @@ function route(){const vs=views();const h=location.hash.slice(1);S.view=vs.some(
 const mbar=(lock=true)=>`<div class="mbar"><button class="ib" data-act="mprev" aria-label="Previous month">‹</button><h1>${mLabel(S.month)}</h1><button class="ib" data-act="mnext" aria-label="Next month" ${S.month>=curM?'disabled':''}>›</button>${lock&&S.locks[S.month]?'<span class="pill lock">Locked</span>':''}</div>`;
 const chips=()=>`<div class="chips" role="group" aria-label="Store">${[['all','All stores'],...S.stores.map(s=>[s.id,s.name])].map(([id,n])=>`<button class="chip" data-act="store" data-id="${esc(id)}" aria-pressed="${S.store===id}">${id==='all'?'':bullet(id)}${esc(n)}</button>`).join('')}</div>`;
 const metro=st=>`<ol class="metro">${st.map(s=>`<li class="stn ${s.on?'on':''}"><span class="dot"></span><b>${esc(s.t)}</b><span>${esc(s.d)}</span></li>`).join('')}</ol>`;
-function avatar(e){const p=e.docs?.photo?.[0];return p&&p.id?`<img class="av" style="--c:${sColor(e.storeId)}" src="${blobUrl(p.id)}" alt="">`:`<span class="av" style="--c:${sColor(e.storeId)}">${esc(initials(e.name))}</span>`}
+function avatar(e){return okThumb(e.thumb)?`<img class="av" style="--c:${sColor(e.storeId)}" src="${e.thumb}" alt="">`:`<span class="av" style="--c:${sColor(e.storeId)}">${esc(initials(e.name))}</span>`}
 const sub2=e=>`${bullet(e.storeId)}${esc(sName(e.storeId))}${e.designation?' · '+esc(e.designation):''}`;
 
 /* Attendance (manager + admin) */
@@ -404,20 +420,23 @@ function vSetup(){
  <label class="f wide"><span>Incentive quarters start in</span><select id="sCyc">${[1,2,3].map(v=>{const q=[0,3,6,9].map(d=>MON[(v-1+d)%12]).join(', ');return`<option value="${v}" ${((+S.set.cycleStart||11)-1)%3===v-1?'selected':''}>${q} (paid in the 4th month)</option>`}).join('')}</select></label></div>
  <div class="ttl" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="saveRules">Save rules</button></div></div>
  <div class="panel"><h2>Lock months</h2><p class="mute" style="margin:6px 0 14px">A locked month can’t be changed by the manager.</p><div class="locks">${ms.map(x=>`<button class="chip" data-act="lock" data-m="${x}" aria-pressed="${!!S.locks[x]}">${S.locks[x]?'Locked · ':''}${mLabel(x)}</button>`).join('')}</div></div>
- <div class="panel"><h2>Give your manager access</h2><p style="margin-top:8px">Open this page on claude.ai, press <b>Share</b>, and add your manager’s email. On a Team plan choose <b>Contributor</b>; on a personal plan choose <b>Editor</b>. They need a free Claude account. Salaries, payments and incentives are stored so only you, the owner, can read them — the manager sees attendance and staff only.</p></div></section>`}
+ <div class="panel"><h2>Sharing, PINs and backup</h2><p style="margin:8px 0 14px">Send your manager the app link <b>${esc(location.origin+location.pathname)}</b> and the <b>manager PIN</b>. On their phone they open the link and tap <b>Add to Home screen</b>. Salaries, payments and incentives never leave the Google Sheet for the manager PIN.</p>
+ <div class="fields"><label class="f"><span>New manager PIN (6–12 digits)</span><input id="pinM" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label><label class="f"><span>New admin PIN (6–12 digits)</span><input id="pinA" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>
+ <div><button class="btn ghost sm" data-act="pinSave" data-w="MANAGER">Change manager PIN</button></div><div><button class="btn ghost sm" data-act="pinSave" data-w="ADMIN">Change admin PIN</button></div></div>
+ <div class="pdocs" style="margin-top:18px"><button class="btn ghost" data-act="backup">Download backup</button><label class="btn ghost">Restore from backup<input type="file" id="restoreF" accept="application/json,.json" hidden></label><span class="mute" style="font-size:14px">All data also lives in your Google Sheet.</span></div></div></div></section>`}
 const storeRow=(s,i)=>`<div class="srow" data-id="${esc(s.id||'')}"><span class="bul" style="--c:${esc(s.color||PAL[i%PAL.length])}"></span><input class="sn" value="${esc(s.name||'')}" placeholder="Store name" aria-label="Store name"><input class="sr" type="number" min="0" value="${esc(S.set.rent?.[s.id]??'')}" placeholder="Rent ₹" aria-label="Rent"></div>`;
 
 /* ---------- modals ---------- */
-function modal(h){const m=$('#modal');m.innerHTML=h;m.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{const f=m.querySelector('input:not([type=file]),select');if(f&&matchMedia('(min-width:721px)').matches)f.focus()},40)}
+function modal(h){const m=$('#modal');m.innerHTML=h;m.hidden=false;hydrate();document.body.style.overflow='hidden';setTimeout(()=>{const f=m.querySelector('input:not([type=file]),select');if(f&&matchMedia('(min-width:721px)').matches)f.focus()},40)}
 function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML='';document.body.style.overflow='';ED=null;if(pend)render()}
 const mh=t=>`<div class="mh"><h2>${t}</h2><button type="button" class="ib" data-act="close" aria-label="Close">✕</button></div>`;
 const mf=(btn='Save',extra='')=>`<div class="mf">${extra}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn" type="submit">${btn}</button></div>`;
-function thumb(d,k,i){const img=String(d.type||'').startsWith('image/'),rm=adm()||can('rmDocs')||ED.added.has(d.id);return `<div class="th">${img?`<button type="button" class="tb" data-act="viewDoc" data-kind="${k}" data-i="${i}"><img src="${blobUrl(d.id)}" alt="${esc(d.name||k)}"></button>`:`<a class="tb" href="${blobUrl(d.id)}" target="_blank" rel="noopener">PDF<small>${esc(String(d.name||'').slice(0,16))}</small></a>`}${rm?`<button type="button" class="x" data-act="rmDoc" data-kind="${k}" data-i="${i}" aria-label="Remove">✕</button>`:''}</div>`}
+function thumb(d,k,i){const img=String(d.type||'').startsWith('image/'),rm=adm()||can('rmDocs')||ED.added.has(d.id);return `<div class="th">${img?`<button type="button" class="tb" data-act="viewDoc" data-kind="${k}" data-i="${i}"><img data-doc="${esc(d.id)}" alt="${esc(d.name||k)}"></button>`:`<button type="button" class="tb" data-act="openDoc" data-id="${esc(d.id)}">PDF<small>${esc(String(d.name||'').slice(0,16))}</small></button>`}${rm?`<button type="button" class="x" data-act="rmDoc" data-kind="${k}" data-i="${i}" aria-label="Remove">✕</button>`:''}</div>`}
 const canUp=k=>adm()||can('up_'+k),canSee=k=>adm()||can('viewDocs')||k==='photo';
 function docSlot(k){const[l,single]=SLOTS[k],list=ED.docs[k]||[];if(!canUp(k)&&!canSee(k))return'';
  const shown=list.map((d,i)=>canSee(k)||ED.added.has(d.id)?thumb(d,k,i):'').join(''),hidden=list.filter(d=>!canSee(k)&&!ED.added.has(d.id)).length;
  return `<div class="slot" data-kind="${k}"><span class="sl">${l}</span><div class="thumbs">${shown}${hidden?`<span class="hid">${hidden} file${hidden>1?'s':''} on record</span>`:''}${!canUp(k)||(single&&list.length)?'':`<label class="up"><input type="file" accept="image/*,application/pdf" ${single?'':'multiple'} data-kind="${k}" hidden><span>+ ${list.length?'Add':'Upload'}</span></label>`}</div></div>`}
-const refreshSlot=k=>{const s=$(`.slot[data-kind="${k}"]`);if(s)s.outerHTML=docSlot(k)};
+const refreshSlot=k=>{const s=$(`.slot[data-kind="${k}"]`);if(s)s.outerHTML=docSlot(k);hydrate()};
 function openEmp(id){
  const e=id?S.emps.find(x=>x.id===id):null,A=adm(),p=(id&&S.pay[id])||{},ed=A||!e||can('editEmp'),sb=A||!e||can('seeBank'),st=A||can('markLeft');
  ED={id:id||null,docs:JSON.parse(JSON.stringify(e?.docs||{})),up:0,added:new Set(),ed};
@@ -438,14 +457,14 @@ function openEmp(id){
  <label class="chk wide"><input type="checkbox" name="incentive" ${p.noIncentive?'':'checked'}> Earns leave-day and week-off incentives</label></div></div>`:''}
  <p class="err" id="eerr"></p>${ed||anyUp?mf(ed?'Save':'Save documents',e&&A?'<button type="button" class="btn ghost danger" data-act="delEmp">Delete</button>':''):'<div class="mf"><span class="sp"></span><button type="button" class="btn" data-act="close">Close</button></div>'}</form>`)}
 async function shrink(f){if(!f.type.startsWith('image/')||f.type==='image/svg+xml'||f.size<350000)return f;try{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||f),'image/jpeg',.82))}catch{return f}}
-async function upload(inp){const k=inp.dataset.kind,files=[...inp.files];if(!files.length||!ED)return;if(!S.assets){toast('Uploads need Contributor or Editor access',true);return}
+async function upload(inp){const k=inp.dataset.kind,files=[...inp.files];if(!files.length||!ED)return;
  const slot=inp.closest('.slot');slot.classList.add('busy');ED.up++;
- for(const f of files){try{if(f.size>20*1024*1024)throw 0;const b=await shrink(f),r=await S.assets.upload(b);if(!ED)return;if(SLOTS[k][1])ED.docs[k]=[];ED.added.add(r.id);(ED.docs[k]=ED.docs[k]||[]).push({id:r.id,type:r.contentType||b.type||f.type,name:f.name.slice(0,60),at:Date.now()})}catch{toast('Could not upload '+f.name,true)}}
+ for(const f of files){try{if(f.size>20*1024*1024)throw 0;const b=await shrink(f),r=await upFile(b,k,f.name);if(!ED)return;if(k==='photo'){ED.thumb=await mkThumb(b);ED.docs[k]=[]}else if(SLOTS[k][1])ED.docs[k]=[];ED.added.add(r.id);(ED.docs[k]=ED.docs[k]||[]).push({id:r.id,type:r.contentType||b.type||f.type,name:f.name.slice(0,60),at:Date.now()})}catch{toast('Could not upload '+f.name,true)}}
  if(!ED)return;ED.up--;refreshSlot(k)}
 async function saveEmp(f){const fd=new FormData(f),g=k=>String(fd.get(k)??'').trim(),err=$('#eerr');
  if(ED.up){err.textContent='Wait for uploads to finish.';return}
  const old=ED.id?S.emps.find(x=>x.id===ED.id):null,base={...(old||{createdAt:Date.now(),status:'active'})};delete base.id;
- const data={...base,docs:ED.docs,updatedAt:Date.now(),by:S.uid||''};
+ const data={...base,docs:ED.docs,updatedAt:Date.now(),by:S.uid||''};if(ED.thumb!==undefined)data.thumb=ED.thumb;else if(!(ED.docs.photo||[]).length&&base.thumb&&(adm()||can('rmDocs')))data.thumb='';
  for(const k of['name','mobile','doj','storeId','designation','dob','altMobile','aadhaarNo','bankName','accNo','ifsc','upi','address','status','leftOn'])if(fd.has(k))data[k]=k==='ifsc'?g(k).toUpperCase():g(k);
  if(!data.status)data.status='active';
  if(ED.ed){if(!data.name||!data.mobile||!data.doj||!data.storeId){err.textContent='Name, mobile, date of joining and store are required.';return}
@@ -453,7 +472,7 @@ async function saveEmp(f){const fd=new FormData(f),g=k=>String(fd.get(k)??'').tr
  const btn=f.querySelector('[type=submit]');btn.disabled=true;
  try{const ref=ED.id?S.db.doc('employees/'+ED.id):S.db.collection('employees').doc();await ref.set(data);
   if(adm()&&fd.has('salary'))await S.db.doc('p/admin/pay/'+ref.id).set({...(S.pay[ref.id]||{}),salary:num(fd.get('salary')),payDay:+fd.get('payDay')||1,noIncentive:!fd.get('incentive')});
-  closeModal();toast(data.name+' saved')}catch(x){err.textContent='Could not save ('+(x?.code||'error')+'). Try again.';btn.disabled=false}}
+  closeModal();toast(data.name+' saved')}catch(x){err.textContent=(x?.message||'Could not save')+'. Try again.';btn.disabled=false}}
 function armed(a,label){if(a.dataset.armed)return true;a.dataset.armed='1';const t=a.textContent;a.textContent=label||'Tap again to confirm';setTimeout(()=>{if(a.isConnected){delete a.dataset.armed;a.textContent=t}},3500);return false}
 function slip(id){const e=S.emps.find(x=>x.id===id),m=S.month,c=calc(e,m),cyc=cycleOf(m),p=S.pay[id]||{};if(!e)return;
  const L=[['h','Salary for '+mLabel(m)],['','Monthly salary',inr(c.sal)],['','Per day (÷'+(num(S.set.divisor)||30)+')',inr(c.pd)]];
@@ -486,7 +505,7 @@ async function saveAtt(card){const k=card.dataset.k,id=card.dataset.emp,m=k.slic
  $$('input',card).forEach(i=>{d[i.name]=i.type==='number'?(i.value===''?null:Math.max(0,num(i.value))):i.value.trim()});
  const b=$('[data-act=saveAtt]',card);b.disabled=true;
  try{await S.db.doc('entries/'+k).set({...(S.entries[k]||{}),...d,month:m,empId:id,storeId:e?.storeId||'',updatedAt:Date.now(),by:S.uid||''});delete S.draft[k];toast((e?.name||'Entry')+' saved');schedule()}
- catch(x){toast('Could not save ('+(x?.code||'error')+')',true)}finally{b.disabled=false}}
+ catch(x){toast(x?.message||'Could not save',true)}finally{b.disabled=false}}
 async function submitMonth(){const m=S.month;if(Object.keys(S.draft).some(k=>k.startsWith(m))){toast('Save the cards marked Unsaved first',true);return}
  try{await S.db.doc('months/'+m).set({submitted:true,at:Date.now(),by:S.uid||''});toast(mLabel(m)+' sent to admin')}catch{toast('Could not send',true)}}
 async function saveStores(){const rows=$$('#stores .srow'),list=[],rent={...(S.set.rent||{})};
@@ -509,7 +528,14 @@ document.addEventListener('click',ev=>{
   case'openEmp':openEmp(a.dataset.id);break;
   case'close':ev.preventDefault();closeModal();break;
   case'rmDoc':{const k=a.dataset.kind;ED.docs[k].splice(+a.dataset.i,1);refreshSlot(k);break}
-  case'viewDoc':{const d=ED.docs[a.dataset.kind]?.[+a.dataset.i];if(d)showLb(blobUrl(d.id));break}
+  case'viewDoc':{const d=ED.docs[a.dataset.kind]?.[+a.dataset.i];if(d)getFile(d.id).then(showLb,()=>toast('Could not open the document',true));break}
+  case'openDoc':{const w=window.open('','_blank');getFile(a.dataset.id).then(u=>{if(w)w.location.href=u;else showLb(u)},()=>{w&&w.close();toast('Could not open the document',true)});break}
+  case'signout':signOut();break;
+  case'resetUrl':lsSet('lnsb_url',null);loginView();break;
+  case'retry':location.reload();break;
+  case'doRestore':{a.disabled=true;api({action:'restore',docs:S.restore}).then(j=>{applyRes(j);closeModal();toast('Backup restored')},e=>{a.disabled=false;toast(e.message,true)});break}
+  case'pinSave':changePin(a.dataset.w);break;
+  case'backup':backup();break;
   case'delEmp':if(armed(a,'Tap again — deletes for good')){const id=ED.id;Promise.all([S.db.doc('employees/'+id).delete(),S.db.doc('p/admin/pay/'+id).delete()]).then(()=>{closeModal();toast('Employee deleted')},()=>toast('Could not delete',true))}break;
   case'left':S.showLeft=a.dataset.v==='1';render();break;
   case'pay':payModal([a.dataset.id]);break;
@@ -536,24 +562,73 @@ document.addEventListener('input',ev=>{const t=ev.target;
  if(t.id==='q'){S.q=t.value;const q=t.value.toLowerCase();$$('.staff').forEach(c=>{c.hidden=!c.dataset.s.includes(q)});return}
  const c=t.closest('.att');if(!c)return;const k=c.dataset.k,d={};$$('input',c).forEach(i=>d[i.name]=i.value);S.draft[k]=d;const p=$('.pill',c);p.textContent='Unsaved';p.className='pill warn';$('.chk',c).innerHTML=dayCheck(d,k.slice(0,7))});
 document.addEventListener('change',ev=>{const t=ev.target;if(t.matches('input[type=file][data-kind]'))upload(t);
+ else if(t.id==='restoreF')restoreFile(t);
  else if(t.matches('input[data-perm]')&&adm()){const perms={...DPERM,...(S.cfg.perms||{}),[t.dataset.perm]:t.checked};S.cfg={...S.cfg,perms};S.db.doc('p/config').set({...S.cfg}).then(()=>toast('Manager access updated'),()=>{toast('Could not save',true);t.checked=!t.checked})}});
-document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;if(f.id==='ef')saveEmp(f);else if(f.id==='pf')savePay(f);else if(f.id==='cf')saveCyc(f)});
+document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;if(f.id==='lf')login(f);else if(f.id==='ef')saveEmp(f);else if(f.id==='pf')savePay(f);else if(f.id==='cf')saveCyc(f)});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},0));
 window.addEventListener('hashchange',route);
 
 /* ---------- start ---------- */
-async function init(){
- if(!window.claude?.use){$('#main').innerHTML=empty('Open this from its claude.ai link','The salary book keeps its data in your Claude account.');return}
- const[db,user,assets]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('assets')]);
- if(!db){$('#main').innerHTML=empty('Sign in to Claude to use the Salary Book','Open the link while signed in to your Claude account.');return}
- S.db=db;S.assets=assets;
- let owner=false,cw=null;try{owner=user?((await user.isOwner())??false):false}catch{}try{cw=user?await user.can('data.write'):null}catch{}try{S.uid=user?await user.id():null}catch{}
- S.role=owner?'admin':(cw===false?'view':'manager');
- if(S.role==='view'){$('#main').innerHTML=empty('You can view this page but not enter data','Ask the owner to share it with you as Contributor (Team plan) or Editor so you can enter attendance and staff details.');return}
- const L=(ref,key,fn)=>{const t=setTimeout(()=>{if(!S.loaded[key]){S.slow=true;schedule()}},10000);
-  ref.onSnapshot(s=>{if(!s.metadata?.fromCache)clearTimeout(t);fn(s);S.loaded[key]=true;schedule()},e=>{clearTimeout(t);S.loaded[key]=true;S.err=e?.code||'error';schedule()})};
+/* ---------- Google Sheet connection ---------- */
+const SCRIPT_URL='';   // Apps Script web app URL (ends in /exec). Left blank: the app asks for it once.
+const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+const apiUrl=()=>SCRIPT_URL||lsGet('lnsb_url')||'';
+const SES={pin:lsGet('lnsb_pin')||''};
+async function api(body){
+ const r=await fetch(apiUrl(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pin:SES.pin}),redirect:'follow'});
+ let j;try{j=await r.json()}catch{throw Object.assign(new Error('The Google Script did not answer properly'),{code:'net'})}
+ if(!j.ok)throw Object.assign(new Error(j.error||'Error'),{code:j.code||'error'});return j}
+const DB={docs:{},ver:0,loaded:false,subs:new Set(),wseq:0,busy:false};
+const notify=()=>DB.subs.forEach(f=>{try{f()}catch(e){console.error(e)}});
+function applyRes(j){if(j.docs)DB.docs=j.docs;DB.ver=j.ver;DB.loaded=true;S.lastSync=Date.now();S.offline=false;notify();syncTag()}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function makeDb(){
+ const snapDoc=p=>({id:p.split('/').pop(),exists:p in DB.docs,data:()=>DB.docs[p],metadata:{fromCache:false}});
+ const coll=c=>{const n=c.split('/').length+1;return Object.keys(DB.docs).filter(p=>p.startsWith(c+'/')&&p.split('/').length===n).sort().map(snapDoc)};
+ const write=async ops=>{const prev={...DB.docs};DB.wseq++;ops.forEach(o=>{if(o.op==='delete')delete DB.docs[o.path];else DB.docs[o.path]=o.data});notify();
+  try{applyRes(await api({action:'write',ops}))}catch(e){DB.docs=prev;notify();if(e.code==='pin')signOut('Your PIN was changed. Enter the new one.');throw e}};
+ const sub=(f)=>{DB.subs.add(f);if(DB.loaded)f();return()=>DB.subs.delete(f)};
+ const docRef=p=>({id:p.split('/').pop(),path:p,get:async()=>snapDoc(p),
+  set:d=>write([{op:'set',path:p,data:JSON.parse(JSON.stringify(d))}]),update:d=>write([{op:'set',path:p,data:{...(DB.docs[p]||{}),...JSON.parse(JSON.stringify(d))}}]),delete:()=>write([{op:'delete',path:p}]),
+  onSnapshot:n=>sub(()=>n(snapDoc(p))),collection:c=>collRef(p+'/'+c)});
+ const collRef=c=>({path:c,doc:id=>docRef(c+'/'+(id||newId())),onSnapshot:n=>sub(()=>{const docs=coll(c);n({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}})})});
+ return{doc:docRef,collection:collRef}}
+async function pull(){if(DB.busy||!SES.pin)return;DB.busy=true;const seq=DB.wseq;
+ try{const j=await api({action:'pull',since:DB.loaded?DB.ver:0});if(seq!==DB.wseq)return;if(j.same){S.lastSync=Date.now();S.offline=false;syncTag()}else applyRes(j)}
+ catch(e){if(e.code==='pin')signOut('Your PIN was changed. Enter the new one.');else{S.offline=true;syncTag()}}finally{DB.busy=false}}
+function syncTag(){const t=$('#sync');if(!t)return;t.hidden=!S.role;t.className='sync'+(S.offline?' off':'');t.textContent=S.offline?'Offline – will retry':S.lastSync?'Synced '+new Date(S.lastSync).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}
+const files=new Map();
+function getFile(id){if(!files.has(id))files.set(id,api({action:'file',id}).then(j=>{const b=Uint8Array.from(atob(j.data),c=>c.charCodeAt(0));return URL.createObjectURL(new Blob([b],{type:j.type}))}).catch(e=>{files.delete(id);throw e}));return files.get(id)}
+function hydrate(){$$('img[data-doc]:not([src])').forEach(img=>getFile(img.dataset.doc).then(u=>{img.src=u},()=>{img.alt='Could not load'}))}
+const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
+async function upFile(b,kind,name){const j=await api({action:'upload',kind,name,type:b.type||'application/octet-stream',data:await toB64(b)});return{id:j.id,contentType:j.contentType}}
+async function mkThumb(b){try{const bm=await createImageBitmap(b),z=120,k=z/Math.min(bm.width,bm.height),c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(bm,(z-bm.width*k)/2,(z-bm.height*k)/2,bm.width*k,bm.height*k);return c.toDataURL('image/jpeg',.72)}catch{return undefined}}
+function signOut(msg){SES.pin='';lsSet('lnsb_pin',null);location.hash='';sessionStorage.setItem('lnsb_msg',msg||'');location.reload()}
+async function changePin(w){const el=w==='ADMIN'?$('#pinA'):$('#pinM'),v=el.value.trim();if(!/^\d{6,12}$/.test(v)){toast('Use 6 to 12 digits',true);return}
+ try{await api({action:'setPin',which:w,newPin:v});el.value='';if(w==='ADMIN'){SES.pin=v;if(lsGet('lnsb_pin'))lsSet('lnsb_pin',v)}toast(w==='ADMIN'?'Admin PIN changed':'Manager PIN changed — tell your manager the new one')}catch(e){toast(e.message,true)}}
+function backup(){const blob=new Blob([JSON.stringify({app:'ln-salary-book',exportedAt:new Date().toISOString(),docs:DB.docs},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='salary-book-backup-'+todayISO+'.json';document.body.append(a);a.click();a.remove()}
+async function restoreFile(inp){const f=inp.files[0];inp.value='';if(!f)return;let d;try{d=JSON.parse(await f.text());d=d.docs||d}catch{toast('That is not a Salary Book backup',true);return}
+ const n=Object.keys(d).length,emps=Object.keys(d).filter(k=>k.startsWith('employees/')).length;if(!n){toast('That backup is empty',true);return}S.restore=d;
+ modal(`<div class="sheet small">${mh('Restore backup?')}<p>${n} records, ${emps} employees. Everything now in the Google Sheet will be replaced, on every phone.</p><div class="mf"><span class="sp"></span><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="doRestore">Replace everything</button></div></div>`)}
+function loginView(msg){
+ const needUrl=!apiUrl();
+ $('#main').innerHTML=`<form class="login" id="lf"><h1>${needUrl?'Connect your Google Sheet':'Enter your PIN'}</h1>
+ ${needUrl?`<p class="mute">Paste the Apps Script web app URL (it starts with https://script.google.com/macros/s/ and ends with /exec).</p><label class="f"><span>Web app URL</span><input name="url" type="url" required></label>`:'<p class="mute">Admin and manager each have their own PIN.</p>'}
+ <label class="f"><span>PIN</span><input class="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" required></label>
+ <label class="chk"><input type="checkbox" name="keep" checked> Keep me signed in on this phone</label>
+ <p class="err" id="lerr">${esc(msg||'')}</p><button class="btn big" type="submit">Open Salary Book</button>${needUrl?'':'<button type="button" class="lnk" data-act="resetUrl" style="justify-self:center">Use a different Google Sheet</button>'}</form>`;
+ setTimeout(()=>$('#lf [name=pin]')?.focus(),50)}
+async function login(f){const fd=new FormData(f),err=$('#lerr'),btn=f.querySelector('[type=submit]');
+ if(fd.has('url')){const u=String(fd.get('url')).trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){err.textContent='That doesn’t look like an Apps Script web app URL.';return}lsSet('lnsb_url',u)}
+ SES.pin=String(fd.get('pin')||'').trim();btn.disabled=true;err.textContent='';
+ try{const j=await api({action:'pull'});if(fd.get('keep'))lsSet('lnsb_pin',SES.pin);start(j)}
+ catch(e){btn.disabled=false;SES.pin='';if(fd.has('url')&&e.code!=='pin'&&e.code!=='setup')lsSet('lnsb_url',null);err.textContent=e.code==='net'||e instanceof TypeError?'Could not reach the Google Script. Check the URL and that it is deployed for “Anyone”.':e.message}}
+function start(j){
+ S.role=j.role;S.uid=j.role;S.db=makeDb();$('#outBtn').hidden=false;
+ const L=(ref,key,fn)=>{ref.onSnapshot(s=>{fn(s);S.loaded[key]=true;schedule()})};
  const docs=s=>s.docs.map(d=>({...d.data(),id:d.id}));
  const map=s=>{const o={};s.docs.forEach(d=>{o[d.id]=d.data()});return o};
+ const db=S.db;
  L(db.collection('employees'),'emps',s=>{S.emps=docs(s)});
  L(db.collection('entries'),'entries',s=>{S.entries=map(s)});
  L(db.collection('months'),'months',s=>{S.months=map(s)});
@@ -566,9 +641,17 @@ async function init(){
   L(db.collection('p/admin/paid'),'paid',s=>{S.paid=map(s)});
   L(db.collection('p/admin/cycles'),'cycles',s=>{S.cycles=map(s)});
  }
- route();
-}
+ applyRes(j);route();
+ setInterval(()=>{if(document.visibilityState==='visible')pull()},15000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
+ window.addEventListener('online',pull)}
+async function init(){
+ const msg=sessionStorage.getItem('lnsb_msg');sessionStorage.removeItem('lnsb_msg');
+ if(!apiUrl()||!SES.pin){loginView(msg);return}
+ $('#main').innerHTML=empty('Opening your salary book…','');
+ try{start(await api({action:'pull'}))}catch(e){if(e.code==='pin'||e.code==='setup'){SES.pin='';lsSet('lnsb_pin',null);loginView(e.message)}else $('#main').innerHTML=empty('Can’t reach the Google Sheet','Check your internet connection. The app will try again.','<button class="btn" data-act="retry">Try again</button>')}}
 init();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body></html>

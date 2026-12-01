@@ -1,22 +1,20 @@
-# Staff Salary Book
+# Lalitha Naturals – Staff Salary Book
 
-Salary, attendance and incentive tracking for Lalitha Naturals stores (LN-1, LN-2).
+Salary, attendance, incentive and staff-document tracking for the LN-1 and LN-2 stores.
 
-The live app is hosted on Claude: open it from its claude.ai link. This repository keeps a copy of its source code (`index.html`).
+**App:** https://lalithanaturals.github.io/employee/. Open it on any phone or computer and choose *Add to Home screen* to install it like your other Lalitha Naturals apps.
 
-## What it does
+## Who sees what
 
-**Admin (owner)**
-- Monthly payroll for each store: salary, absent deduction, store bills, advance, net salary to pay and incentive earned
-- Mark salaries paid (cash, UPI or bank transfer), and copy salary slips for WhatsApp
-- Incentives worked out over 3-month quarters (Nov–Jan, Feb–Apr, May–Jul, Aug–Oct) and paid in the 4th month
-- Setup: stores and rent, salary rules, month locks, theme, and an on/off switch for each thing the manager can do
-- "Preview as manager" to see exactly what the manager sees
+| | Admin PIN | Manager PIN |
+|---|---|---|
+| Payroll, salaries, payments, incentives | ✓ | never (not even sent to the phone) |
+| Attendance entry | ✓ | per switch in Setup → Manager access |
+| Add employees, upload Aadhaar / passbook / photo | ✓ | per switch |
+| Edit staff, mark as left, see bank numbers, view or remove documents | ✓ | per switch (off by default) |
+| Setup, themes, month locks, PINs, backup | ✓ | – |
 
-**Manager**
-- Enter monthly attendance: present days, absent days, week-offs taken, leave days worked, week-offs worked, advance, store bills
-- Add new employees and upload their photo, Aadhaar card, bank passbook and other documents
-- Never sees salaries, payments or incentives
+The Google Apps Script checks every switch, so they are enforced on the server, not just hidden in the app.
 
 ## Calculation (same as the original Excel)
 
@@ -28,24 +26,30 @@ The live app is hosted on Claude: open it from its claude.ai link. This reposito
 | Incentive | (leave days worked × per day) + (week-offs worked × per day ÷ 2) |
 | Store total | Σ salary to pay + Σ incentive + rent |
 
-## How it runs
+Incentives are paid every 3 months (Nov–Jan, Feb–Apr, May–Jul, Aug–Oct) with the salary of the 3rd month.
 
-`index.html` is a single self-contained page. Its data storage (`db`), sign-in (`user`) and file uploads (`assets`) come from the Claude artifact runtime through `window.claude.use(...)`, which provides:
+## Setup (one time)
 
-- a live database shared across devices
-- access rules, so salary data (`p/admin/...`) can be read and written only by the owner
-- document storage for Aadhaar and passbook uploads
+1. Create a new Google Sheet, e.g. **LN Salary Book**.
+2. **Extensions → Apps Script**, paste in all of [`SalaryBook-AppsScript.gs`](SalaryBook-AppsScript.gs), and set `ADMIN_PIN` and `MANAGER_PIN` (6+ digits, different from each other).
+3. **Deploy → New deployment → Web app**, Execute as **Me**, Who has access **Anyone**, then authorize.
+4. Copy the Web app URL (ends in `/exec`) and paste it into `SCRIPT_URL` near the bottom of `index.html` (or paste it into the app the first time it opens).
+5. Open the app with the admin PIN → **Setup → Restore from backup** to load existing data.
 
-Opened anywhere else (for example GitHub Pages), the page shows "Open this from its claude.ai link". To host it independently, those three calls would need to be replaced with another backend such as Firebase or Supabase.
+To update the script later: Deploy → Manage deployments → ✏️ → Version: New version → Deploy (the URL stays the same).
 
-### Data layout
+## Where the data lives
 
-| Path | Who can read / write |
+- **Google Sheet, `Data` tab:** one row per record (`path`, `json`, `updated`, `by`). Salaries are under `p/admin/...`, and the script never returns those rows to the manager PIN.
+- **Google Drive folder "LN Salary Book – Staff Documents":** Aadhaar, passbook, photos. The folder is private and files are served only through the script after a PIN check.
+- **This repository:** app code only. No staff data, salaries or documents are stored here.
+
+Phones check for changes every 15 seconds and whenever the app is reopened.
+
+## Files
+
+| File | Purpose |
 |---|---|
-| `employees/{id}` | manager and owner |
-| `entries/{YYYY-MM}_{id}` (attendance) | manager and owner |
-| `months/{YYYY-MM}` (sent-to-admin) | manager and owner |
-| `p/stores`, `p/locks`, `p/config` | manager reads, owner writes |
-| `p/admin`, `p/admin/pay`, `p/admin/paid`, `p/admin/cycles` | owner only |
-
-Employee data and salaries are **not** stored in this repository.
+| `index.html` | the app |
+| `SalaryBook-AppsScript.gs` | Google Apps Script backend |
+| `manifest.json`, `sw.js`, `icon-*.png` | install-to-home-screen and offline support |
