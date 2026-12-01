@@ -1,0 +1,20 @@
+{
+  "name": "Lalitha Naturals Salary Book",
+  "short_name": "Salary Book",
+  "description": "Staff salaries, attendance, incentives and documents for Lalitha Naturals",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef4f2",
+  "theme_color": "#0d6b63",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Attendance", "url": "./#attendance", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Staff", "url": "./#staff", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}
