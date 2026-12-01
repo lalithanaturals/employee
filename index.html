@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Salary Book">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, exact money tool for a shop owner and a store manager
    IDEA: a metro map — each store is a coloured line, each month's payroll runs station to station
@@ -263,6 +263,81 @@ summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:
  :root[data-skin=noir] nav a[aria-current]{background:var(--ink);color:#0b0b0d}
  :root[data-skin=noir] .sheet{border-radius:26px 26px 0 0}
 }
+/* ===== Motion, colour icons, rich type ===== */
+:root{--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+:root[data-skin=noir] h1,:root[data-skin=noir] h2,:root[data-skin=noir] h3,:root[data-skin=noir] .brand,:root[data-skin=noir] nav a,:root[data-skin=noir] .btn,:root[data-skin=noir] .chip,:root[data-skin=noir] .seg button,:root[data-skin=noir] .tag,:root[data-skin=noir] .pill,:root[data-skin=noir] .stn b,:root[data-skin=noir] .who b,:root[data-skin=noir] .lnk{font-family:Sora,Manrope,system-ui,sans-serif}
+:root[data-skin=noir] h1{font-weight:700;letter-spacing:-.035em}
+:root[data-skin=noir] h2{font-weight:700;letter-spacing:-.025em}
+/* coloured icon tiles */
+.ni{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;flex:none;background:linear-gradient(140deg,var(--g1),var(--g2));color:#0b0b0d;box-shadow:0 4px 14px -4px var(--g2),inset 0 1px 0 rgb(255 255 255/.45);transition:transform .45s var(--spring),box-shadow .3s}
+.ni svg{width:17px;height:17px;stroke-width:2.1}
+nav a{position:relative;z-index:1;transition:color .25s var(--ease),transform .25s var(--ease)}
+nav a:hover .ni{transform:translateY(-2px) rotate(-8deg) scale(1.08);box-shadow:0 8px 20px -6px var(--g2),inset 0 1px 0 rgb(255 255 255/.5)}
+nav a:active{transform:scale(.94)}
+nav{position:relative}
+nav .ind{position:absolute;z-index:0;border-radius:999px;background:var(--ink);transition:left .5s var(--spring),width .5s var(--spring),top .5s var(--spring),height .5s var(--spring);pointer-events:none}
+:root:not([data-skin=noir]) nav .ind{background:#fff}
+@media(max-width:720px){:root:not([data-skin=noir]) nav .ind{background:var(--brand)}}
+nav a[aria-current]{background:transparent!important}
+:root[data-skin=noir] nav a[aria-current]{color:#0b0b0d}
+.ki{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:9px;margin-right:8px;vertical-align:middle;background:linear-gradient(140deg,var(--g1),var(--g2));color:#0b0b0d;box-shadow:0 4px 12px -4px var(--g2);transition:transform .45s var(--spring)}
+.ki svg{width:15px;height:15px;stroke-width:2.2}
+.kpi>span{display:flex;align-items:center}
+.kpi:hover .ki,.panel:hover .ki{transform:rotate(-10deg) scale(1.12)}
+/* hover, press, glow */
+.card,.kpi,.store,.panel,.cyc,.hbig,.submit{transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .3s}
+:root[data-skin=noir] .card,:root[data-skin=noir] .kpi,:root[data-skin=noir] .cyc,:root[data-skin=noir] .hbig{position:relative;overflow:hidden}
+:root[data-skin=noir] .card::after,:root[data-skin=noir] .kpi::after,:root[data-skin=noir] .cyc::after,:root[data-skin=noir] .hbig::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(360px circle at var(--mx,50%) var(--my,0%),rgb(207 174 108/.14),transparent 45%)}
+@media(hover:hover){
+ .card:hover,.kpi:hover,.cyc:hover{transform:translateY(-4px)}
+ :root[data-skin=noir] .card:hover,:root[data-skin=noir] .kpi:hover,:root[data-skin=noir] .cyc:hover{border-color:#3a3626;box-shadow:0 22px 50px rgb(0 0 0/.6),0 0 0 1px rgb(207 174 108/.12),inset 0 1px 0 rgb(255 255 255/.06)}
+ :root[data-skin=noir] .card:hover::after,:root[data-skin=noir] .kpi:hover::after,:root[data-skin=noir] .cyc:hover::after,:root[data-skin=noir] .hbig:hover::after{opacity:1}
+ .hbig:hover{transform:translateY(-3px) scale(1.005)}
+ .btn:hover{transform:translateY(-2px)}
+ :root[data-skin=noir] .btn:not(.ghost):hover{box-shadow:0 12px 28px rgb(239 236 229/.16),0 0 0 4px rgb(239 236 229/.06)}
+ .chip:hover,.seg button:hover{transform:translateY(-2px)}
+ .ib:hover{transform:scale(1.08)}
+ .av:hover{transform:scale(1.08) rotate(-3deg)}
+ tbody tr{transition:background .25s}
+ :root[data-skin=noir] tbody tr:hover{background:rgb(255 255 255/.025)}
+}
+.btn,.chip,.seg button,.ib,.pill,.lnk,.skin,.up,.tb{transition:transform .3s var(--spring),box-shadow .3s var(--ease),background .25s,color .25s,border-color .25s}
+.btn:active,.chip:active,.seg button:active,.ib:active,button.pill:active,.skin:active,.up:active{transform:scale(.94)!important;transition-duration:.08s}
+.av{transition:transform .45s var(--spring)}
+.skin:hover{transform:translateY(-4px)}
+/* gold shimmer on the big amount */
+:root[data-skin=noir] .hbig .huge{background:linear-gradient(100deg,#a8864a 0%,#f7ebcf 22%,#cfae6c 40%,#a8864a 60%,#f7ebcf 80%,#cfae6c 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 7s linear infinite}
+@keyframes shimmer{to{background-position:-250% 0}}
+/* entrance */
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+main.anim .mbar,main.anim .ttl,main.anim h1{animation:rise .6s var(--ease) both}
+main.anim .hbig{animation:rise .7s var(--ease) .05s both}
+main.anim .kpis>*,main.anim .cards>*,main.anim .store,main.anim .panel,main.anim .cycles>*,main.anim .bar,main.anim .submit,main.anim .tw,main.anim .login{animation:rise .65s var(--ease) both}
+main.anim .kpis>:nth-child(1),main.anim .cards>:nth-child(1){animation-delay:.08s}main.anim .kpis>:nth-child(2),main.anim .cards>:nth-child(2){animation-delay:.13s}
+main.anim .kpis>:nth-child(3),main.anim .cards>:nth-child(3){animation-delay:.18s}main.anim .kpis>:nth-child(4),main.anim .cards>:nth-child(4){animation-delay:.23s}
+main.anim .kpis>:nth-child(5),main.anim .cards>:nth-child(5){animation-delay:.28s}main.anim .kpis>:nth-child(6),main.anim .cards>:nth-child(6){animation-delay:.33s}
+main.anim .cards>:nth-child(n+7){animation-delay:.38s}
+main.anim .store:nth-of-type(2),main.anim .panel:nth-of-type(2){animation-delay:.12s}main.anim .store:nth-of-type(3),main.anim .panel:nth-of-type(3){animation-delay:.2s}main.anim .panel:nth-of-type(n+4){animation-delay:.28s}
+main.anim .stn.on::before{transform-origin:left;animation:grow .9s var(--ease) .15s both}
+main.anim .stn.on .dot{animation:pop .6s var(--spring) both}
+main.anim .stn:nth-child(2) .dot{animation-delay:.25s}main.anim .stn:nth-child(3) .dot{animation-delay:.45s}main.anim .stn:nth-child(4) .dot{animation-delay:.65s}
+:root[data-skin=noir] .stn.on .dot{animation:glow 2.6s ease-in-out infinite}
+main.anim .stn.on .dot{animation:pop .6s var(--spring) both,glow 2.6s ease-in-out 1s infinite}
+@keyframes glow{50%{box-shadow:0 0 22px rgb(207 174 108/.7)}}
+/* modal, toast, switches */
+.modal:not([hidden]){animation:fade .3s var(--ease)}
+.modal:not([hidden]) .sheet{animation:sheet .5s var(--spring)}
+@keyframes sheet{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
+.toast:not([hidden]){animation:toast .45s var(--spring)}
+@keyframes toast{from{opacity:0;transform:translate(-50%,24px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
+.sw input::after{transition:left .45s var(--spring),width .2s}
+.sw input:active::after{width:30px}
+.pill.ok,.pill.warn{animation:pop .45s var(--spring)}
+.lb{animation:fade .25s}.lb img{animation:sheet .45s var(--spring)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(prefers-reduced-motion:no-preference){.stn.on::before{transition:background .4s}.card,.cyc{transition:border-color .15s}}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){
@@ -324,6 +399,10 @@ const sColor=id=>{const i=S.stores.findIndex(s=>s.id===id);if(i<0)return'#8a929c
 const sName=id=>storeOf(id)?.name||'No store';
 const bullet=id=>`<span class="bul" style="--c:${sColor(id)}"></span>`;
 const IC={payroll:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>',attendance:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/>',staff:'<circle cx="9" cy="9" r="3.2"/><path d="M3 19c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5"/><circle cx="17" cy="8" r="2.5"/><path d="M16.5 13.5c2.2.1 4 1.4 4.6 4"/>',incentives:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',setup:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'};
+const IC2={wallet:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18v4"/><rect x="3" y="7.5" width="18" height="11.5" rx="2.5"/><circle cx="16.5" cy="13.2" r="1.3"/>',minus:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',gift:'<rect x="3.5" y="9" width="17" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-1.5-4-6-4-6-1.5S10 9 12 9c2 0 6 .5 6-1.5S13.5 5 12 9"/>',store:'<path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16v10H4zM9.5 19.5v-5h5v5"/>',sum:'<path d="M17 5H7l6 7-6 7h10"/>'};
+const GR={payroll:['#ffe2a1','#d29a3c'],attendance:['#9ff5d6','#22b48d'],staff:['#cdbdff','#7c5cf2'],incentives:['#ffb3c4','#ee4f78'],setup:['#a8ddff','#3a8bf2'],wallet:['#ffe2a1','#d29a3c'],minus:['#ffb7a8','#ee5f4a'],gift:['#ffb3c4','#ee4f78'],store:['#a8ddff','#3a8bf2'],sum:['#cdbdff','#7c5cf2']};
+const tile=(k,c='ni')=>{const g=GR[k]||GR.payroll;return `<span class="${c}" style="--g1:${g[0]};--g2:${g[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${IC[k]||IC2[k]}</svg></span>`};
+const ki=k=>tile(k,'ki');
 const ico=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${IC[k]}</svg>`;
 const PERMS=[
  ['Attendance',[['att','Open the Attendance screen'],['f_present','Enter present days'],['f_absent','Enter absent days'],['f_wo','Enter week-offs taken'],['f_otDays','Enter leave days worked'],['f_woWorked','Enter week-offs worked'],['f_advance','Enter advance amounts'],['f_bills','Enter store purchase bills'],['f_note','Write notes on bills / advances'],['submit','Send the month to admin'],['pastMonths','Change earlier months','When off, only the current month can be filled in']]],
@@ -367,7 +446,16 @@ function cycleData(c){const ms=[c,addM(c,1),addM(c,2)];const emps=S.emps.filter(
 let rq=0,pend=false;
 function schedule(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})}
 const busy=()=>{const a=document.activeElement;return a&&$('#main').contains(a)&&a.matches('input,select,textarea')};
-function renderNav(){const vs=S.role&&S.role!=='view'?views():[];$('#nav').innerHTML=vs.map(([k,l])=>`<a href="#${k}" ${S.view===k?'aria-current="page"':''}>${ico(k)}<span>${l}</span></a>`).join('');const t=$('#roleTag');t.hidden=!S.role||S.role==='view';t.textContent=adm()?'Admin':'Manager';$('#pv').hidden=!S.pv}
+function renderNav(){const vs=S.role&&S.role!=='view'?views():[];const nav=$('#nav'),sig=vs.map(v=>v[0]).join()+'|'+S.view;if(nav.dataset.sig!==sig){nav.dataset.sig=sig;nav.innerHTML='<span class="ind"></span>'+vs.map(([k,l])=>`<a href="#${k}" ${S.view===k?'aria-current="page"':''}>${tile(k)}<span>${l}</span></a>`).join('');moveInd()}const t=$('#roleTag');t.hidden=!S.role||S.role==='view';t.textContent=adm()?'Admin':'Manager';$('#pv').hidden=!S.pv}
+let indPos=null;
+function moveInd(){const nav=$('#nav'),ind=$('.ind',nav),a=$('a[aria-current]',nav);if(!ind)return;if(!a){ind.style.opacity=0;return}
+ const to={left:a.offsetLeft+'px',top:a.offsetTop+'px',width:a.offsetWidth+'px',height:a.offsetHeight+'px'};
+ if(indPos){ind.style.transition='none';Object.assign(ind.style,indPos);ind.offsetWidth;ind.style.transition=''}Object.assign(ind.style,to);ind.style.opacity=1;indPos=to}
+window.addEventListener('resize',()=>{indPos=null;moveInd()});
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function countUp(root){if(RM.matches)return;$$('.huge,.kpi b,.bigamt',root).forEach(el=>{const t=el.textContent,m=t.match(/^₹([\d,]+)$/);if(!m)return;const end=+m[1].replace(/,/g,'');if(!end)return;const t0=performance.now(),d=1100;
+ const step=n=>{const p=Math.min(1,(n-t0)/d),e=1-Math.pow(1-p,4);el.textContent='₹'+Math.round(end*e).toLocaleString('en-IN');if(p<1)requestAnimationFrame(step);else el.textContent=t};requestAnimationFrame(step)})}
+let lastKey='';
 function render(){
  if(busy()){pend=true;return}pend=false;
  const m=$('#main');if(!S.role||S.role==='view'){renderNav();return}
@@ -377,7 +465,10 @@ function render(){
  renderNav();
  if(!vs.length){m.innerHTML=empty('Nothing to show yet','The admin hasn’t given you access to any screens.');return}
  const v=S.view;
+ const key=v+'|'+S.month+'|'+S.store+'|'+S.showLeft+'|'+S.cyc+'|'+S.pv,fresh=key!==lastKey;lastKey=key;
+ if(fresh&&!RM.matches){m.classList.remove('anim');void m.offsetWidth;m.classList.add('anim');clearTimeout(render.t);render.t=setTimeout(()=>m.classList.remove('anim'),1400)}
  m.innerHTML=(v==='payroll'?vPayroll():v==='staff'?vStaff():v==='incentives'?vInc():v==='setup'?vSetup():vAtt())+(S.err?`<p class="note bad">Some data could not load (${esc(S.err)}). Reload the page if this stays.</p>`:'');
+ if(fresh)render.c=performance.now();if(performance.now()-(render.c||0)<500)countUp(m);
 }
 function route(){const vs=views();const h=location.hash.slice(1);S.view=vs.some(v=>v[0]===h)?h:(vs[0]?.[0]||'');render();window.scrollTo(0,0)}
 const mbar=(lock=true)=>`<div class="mbar"><button class="ib" data-act="mprev" aria-label="Previous month">‹</button><h1>${mLabel(S.month)}</h1><button class="ib" data-act="mnext" aria-label="Next month" ${S.month>=curM?'disabled':''}>›</button>${lock&&S.locks[S.month]?'<span class="pill lock">Locked</span>':''}</div>`;
@@ -439,11 +530,11 @@ function vPayroll(){
   <div class="sum"><span>Salaries + incentives<b>${inr(t.net+t.inc)}</b></span><span>Rent<b>${inr(rn)}</b></span><span class="tot">Store total<b>${inr(t.net+t.inc+rn)}</b></span></div></section>`}).join('');
  return `<section>${mbar()}${metro(st)}
  <div class="hero"><div class="hbig"><span>To pay for ${mLabel(m)}</span><div class="huge">${inr(toPay)}</div><span>${ready.length<all.length?`${all.length-ready.length} still waiting for attendance`:`${all.length} staff · salaries${due&&!cycPaid?' + quarterly incentives':''}`}</span></div>
- <div class="kpis"><div class="kpi"><span>Net salaries</span><b>${inr(T.net)}</b><small>of ${inr(T.sal)} gross</small></div>
- <div class="kpi"><span>Deductions</span><b>${inr(T.ded)}</b><small>Absent ${inr(T.absAmt)} · bills ${inr(T.bills)} · advance ${inr(T.adv)}</small></div>
- <div class="kpi"><span>Incentive earned</span><b>${inr(T.inc)}</b><small>Paid with ${mLabel(addM(cyc,2))} salary</small></div>
- ${due?`<div class="kpi due"><span>Incentives due now (${mShort(cyc)}–${mShort(m)})</span><b>${inr(cycPaid?cycPaid.total:due.total)}</b><small>${cycPaid?'Paid '+esc(fmtD(cycPaid.on)):'<a href="#incentives">Review and pay</a>'}</small></div>`:''}
- <div class="kpi"><span>Rent</span><b>${inr(rent)}</b></div><div class="kpi"><span>Total cost incl. rent</span><b>${inr(T.net+T.inc+rent)}</b></div></div></div>
+ <div class="kpis"><div class="kpi"><span>${ki('wallet')}Net salaries</span><b>${inr(T.net)}</b><small>of ${inr(T.sal)} gross</small></div>
+ <div class="kpi"><span>${ki('minus')}Deductions</span><b>${inr(T.ded)}</b><small>Absent ${inr(T.absAmt)} · bills ${inr(T.bills)} · advance ${inr(T.adv)}</small></div>
+ <div class="kpi"><span>${ki('incentives')}Incentive earned</span><b>${inr(T.inc)}</b><small>Paid with ${mLabel(addM(cyc,2))} salary</small></div>
+ ${due?`<div class="kpi due"><span>${ki('gift')}Incentives due now (${mShort(cyc)}–${mShort(m)})</span><b>${inr(cycPaid?cycPaid.total:due.total)}</b><small>${cycPaid?'Paid '+esc(fmtD(cycPaid.on)):'<a href="#incentives">Review and pay</a>'}</small></div>`:''}
+ <div class="kpi"><span>${ki('store')}Rent</span><b>${inr(rent)}</b></div><div class="kpi"><span>${ki('sum')}Total cost incl. rent</span><b>${inr(T.net+T.inc+rent)}</b></div></div></div>
  <div class="bar">${chips()}<p class="mute">Tap a name for the full salary slip.</p></div>${secs}</section>`}
 
 /* Incentives (admin) */
@@ -627,6 +718,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.matches('input[ty
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;if(f.id==='lf')login(f);else if(f.id==='sf')setupPins(f);else if(f.id==='ef')saveEmp(f);else if(f.id==='pf')savePay(f);else if(f.id==='cf')saveCyc(f)});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},0));
 window.addEventListener('hashchange',route);
+document.addEventListener('pointermove',ev=>{const c=ev.target.closest&&ev.target.closest('.card,.kpi,.cyc,.hbig');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px')},{passive:true});
 
 /* ---------- start ---------- */
 /* ---------- Google Sheet connection ---------- */
