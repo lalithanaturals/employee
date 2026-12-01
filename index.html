@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Staff Salary Book</title>
-<meta name="theme-color" content="#0d6b63">
+<meta name="theme-color" content="#0b0b0d">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Salary Book">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, exact money tool for a shop owner and a store manager
    IDEA: a metro map — each store is a coloured line, each month's payroll runs station to station
@@ -20,6 +20,7 @@
 [data-skin=saffron]{--brand:#c2410c;--brand2:#7c2d12;--accent:#0f766e;--tint:light-dark(#fbf4ec,#14100c)}
 [data-skin=royal]{--brand:#4338ca;--brand2:#1e1b4b;--accent:#f59e0b;--tint:light-dark(#f2f2fb,#0e0e19)}
 [data-skin=rose]{--brand:#be185d;--brand2:#831843;--accent:#0e7490;--tint:light-dark(#fbf1f5,#160c11)}
+[data-skin=noir]{--brand:#efece5;--brand2:#9b978d;--accent:#cfae6c;--tint:#0b0b0d}
 [data-skin=metro]{--brand:#0a5cff;--brand2:#0a2a7a;--accent:#ffb400;--tint:light-dark(#fff,#0e1116)}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#101317,#e8ecf1);--mute:light-dark(#5a636e,#9aa5b2);--line:light-dark(#e3e6eb,#262c35);--panel:light-dark(#f3f5f7,#161b22);--card:light-dark(#fff,#12171d);--blue:var(--brand);--red:light-dark(#d4201a,#ff6159);--amber:#ffb400;--green:light-dark(#00874c,#2fd08a);--sh:0 1px 2px rgb(0 0 0/.05),0 6px 20px rgb(0 0 0/.05)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -204,6 +205,64 @@ summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;max-width:90vw;box-shadow:var(--sh)}
 .toast.bad{background:var(--red);color:#fff}
 .toast[hidden]{display:none}
+/* NOIR – dark premium skin: near-black ground, raised matte cards, white pill buttons, gold detail */
+:root[data-skin=noir]{color-scheme:dark;--bg:#0b0b0d;--tint:#0b0b0d;--card:#141417;--panel:#1b1b1f;--line:#25252a;--ink:#f1efea;--mute:#8e8c94;--green:#7fe0a9;--red:#ff7b70;--sh:0 14px 34px rgb(0 0 0/.55),inset 0 1px 0 rgb(255 255 255/.045)}
+:root[data-skin=noir] body{font-family:Manrope,system-ui,sans-serif;background:radial-gradient(900px 520px at 85% -8%,#1e1c24 0,transparent 62%),radial-gradient(700px 420px at -10% 110%,#17161b 0,transparent 60%),#0b0b0d;background-attachment:fixed;letter-spacing:.005em}
+:root[data-skin=noir] h1,:root[data-skin=noir] h2,:root[data-skin=noir] h3{font-family:Manrope,system-ui,sans-serif;letter-spacing:-.02em}
+:root[data-skin=noir] h1{font-weight:800}
+:root[data-skin=noir] .top{background:rgb(11 11 13/.78);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);box-shadow:none}
+:root[data-skin=noir] .brand{letter-spacing:-.01em}
+:root[data-skin=noir] .tag{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+:root[data-skin=noir] nav a{color:var(--mute)}
+:root[data-skin=noir] nav a:hover{color:var(--ink)}
+:root[data-skin=noir] nav a[aria-current]{background:var(--ink);color:#0b0b0d}
+:root[data-skin=noir] .outb{border-color:var(--line);color:var(--ink)}
+:root[data-skin=noir] .btn{background:var(--ink);color:#0b0b0d;border-radius:14px;box-shadow:0 6px 18px rgb(0 0 0/.4)}
+:root[data-skin=noir] .btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+:root[data-skin=noir] .btn.danger{color:var(--red)}
+:root[data-skin=noir] .card,:root[data-skin=noir] .kpi,:root[data-skin=noir] .store,:root[data-skin=noir] .submit,:root[data-skin=noir] .panel,:root[data-skin=noir] .login,:root[data-skin=noir] .cyc{background:linear-gradient(180deg,#17171b,#111114);border:1px solid #222227;box-shadow:var(--sh);border-radius:22px}
+:root[data-skin=noir] .hbig{background:linear-gradient(150deg,#22212a 0%,#141418 55%,#0d0d10 100%);border:1px solid #2c2b33;color:var(--ink);box-shadow:0 24px 60px rgb(0 0 0/.6),inset 0 1px 0 rgb(255 255 255/.07);border-radius:26px}
+:root[data-skin=noir] .hbig .huge,:root[data-skin=noir] .bigamt{font-family:"DM Serif Display",Georgia,serif;font-weight:400;letter-spacing:0;background:linear-gradient(95deg,#f7ebcf 0%,#cfae6c 60%,#a8864a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-skin=noir] .kpi b,:root[data-skin=noir] .amt,:root[data-skin=noir] .sum .tot b{font-family:"DM Serif Display",Georgia,serif;font-weight:400;letter-spacing:.01em}
+:root[data-skin=noir] .kpi.due{border-color:#5a4a28;background:linear-gradient(180deg,#1d1912,#121112)}
+:root[data-skin=noir] .chip,:root[data-skin=noir] .seg button{background:var(--panel);border-color:var(--line);color:var(--ink)}
+:root[data-skin=noir] .chip[aria-pressed=true],:root[data-skin=noir] .seg [aria-pressed=true]{background:var(--ink);color:#0b0b0d;border-color:var(--ink)}
+:root[data-skin=noir] input,:root[data-skin=noir] select,:root[data-skin=noir] textarea{background:#0e0e11;border-color:#28282e;border-radius:12px}
+:root[data-skin=noir] input:focus,:root[data-skin=noir] select:focus,:root[data-skin=noir] textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgb(207 174 108/.18)}
+:root[data-skin=noir] :focus-visible{outline-color:var(--accent)}
+:root[data-skin=noir] .stn::before{background:#25252a;height:4px;top:13px}
+:root[data-skin=noir] .stn.on::before{background:var(--accent)}
+:root[data-skin=noir] .dot{border-width:5px;border-color:#2b2b31;background:#0b0b0d}
+:root[data-skin=noir] .stn.on .dot{border-color:var(--accent);box-shadow:0 0 14px rgb(207 174 108/.45)}
+:root[data-skin=noir] .pill{background:var(--panel)}
+:root[data-skin=noir] .pill.ok{background:rgb(127 224 169/.12)}
+:root[data-skin=noir] .pill.warn{background:rgb(207 174 108/.14);color:var(--accent)}
+:root[data-skin=noir] .pill.lock{background:var(--ink);color:#0b0b0d}
+:root[data-skin=noir] .sw input{background:#2a2a30}
+:root[data-skin=noir] .sw input:checked{background:var(--accent)}
+:root[data-skin=noir] .pgrid h3,:root[data-skin=noir] .sl{color:var(--accent)}
+:root[data-skin=noir] .sh{border-bottom-width:3px}
+:root[data-skin=noir] th{color:var(--mute);font-weight:600;letter-spacing:.02em}
+:root[data-skin=noir] .lnk{color:var(--ink);text-decoration-color:#3a3a42}
+:root[data-skin=noir] .modal{background:rgb(0 0 0/.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+:root[data-skin=noir] .sheet{background:#111114;border:1px solid #26262c;box-shadow:0 30px 80px rgb(0 0 0/.7)}
+:root[data-skin=noir] .mf{background:#111114}
+:root[data-skin=noir] .adminbox{background:linear-gradient(180deg,#1b1813,#141313);border:1px solid #3a3122}
+:root[data-skin=noir] .slot{border-color:#2c2c33}
+:root[data-skin=noir] .up{background:var(--panel);color:var(--accent);border-color:#2c2c33}
+:root[data-skin=noir] .toast{background:var(--ink);color:#0b0b0d}
+:root[data-skin=noir] .ib{background:var(--panel);border-color:var(--line);color:var(--ink)}
+:root[data-skin=noir] .av{background:#1d1d22}
+:root[data-skin=noir] .preview{background:var(--accent)}
+:root[data-skin=noir] .slip .t{border-bottom-color:var(--accent)}
+.skin[data-skin=noir] i{background:linear-gradient(150deg,#24232b,#050506)}
+@media(max-width:720px){
+ :root[data-skin=noir] .top{-webkit-backdrop-filter:none;backdrop-filter:none;background:#0b0b0d}
+ :root[data-skin=noir] nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border:1px solid #2a2a30;border-radius:24px;background:rgb(20 20 23/.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 14px 40px rgb(0 0 0/.6)}
+ :root[data-skin=noir] nav a{border-radius:18px}
+ :root[data-skin=noir] nav a[aria-current]{background:var(--ink);color:#0b0b0d}
+ :root[data-skin=noir] .sheet{border-radius:26px 26px 0 0}
+}
 @media(prefers-reduced-motion:no-preference){.stn.on::before{transition:background .4s}.card,.cyc{transition:border-color .15s}}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){
@@ -271,11 +330,12 @@ const PERMS=[
  ['Staff',[['staffView','See the staff list'],['addEmp','Add new employees'],['editEmp','Edit existing employee details'],['markLeft','Mark someone as left the job'],['seeBank','See bank and Aadhaar numbers','For existing staff; new joiners can always be filled in']]],
  ['Documents',[['viewDocs','View uploaded documents'],['up_photo','Upload photo'],['up_aadhaar','Upload Aadhaar card'],['up_passbook','Upload bank passbook'],['up_other','Upload other documents'],['rmDocs','Remove uploaded documents','Files they just uploaded can always be removed']]]];
 const DPERM={att:1,f_present:1,f_absent:1,f_wo:1,f_otDays:1,f_woWorked:1,f_advance:1,f_bills:1,f_note:1,submit:1,pastMonths:0,staffView:1,addEmp:1,editEmp:0,markLeft:0,seeBank:0,viewDocs:1,up_photo:1,up_aadhaar:1,up_passbook:1,up_other:1,rmDocs:0};
-const SKINS=[['peacock','Peacock'],['saffron','Saffron'],['royal','Royal'],['rose','Rose'],['metro','Classic']];
+const SKINS=[['noir','Noir'],['peacock','Peacock'],['saffron','Saffron'],['royal','Royal'],['rose','Rose'],['metro','Classic']];
 const adm=()=>S.role==='admin'&&!S.pv;
 const can=k=>adm()||!!(S.cfg.perms&&k in S.cfg.perms?S.cfg.perms[k]:DPERM[k]);
 const views=()=>{if(adm())return[['payroll','Payroll'],['attendance','Attendance'],['staff','Staff'],['incentives','Incentives'],['setup','Setup']];const v=[];if(can('att'))v.push(['attendance','Attendance']);if(can('staffView')||can('addEmp'))v.push(['staff','Staff']);return v};
-const applySkin=()=>{const t=SKINS.some(s=>s[0]===S.cfg.theme)?S.cfg.theme:'peacock';document.documentElement.dataset.skin=t};
+const applySkin=()=>{const t=S.cfg.themeV===2&&SKINS.some(s=>s[0]===S.cfg.theme)?S.cfg.theme:'noir';document.documentElement.dataset.skin=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='noir'?'#0b0b0d':getComputedStyle(document.documentElement).getPropertyValue('--brand2').trim()||'#0b0b0d'};
+applySkin();
 const F=[['present','Present days'],['absent','Absent days'],['wo','Week-offs taken'],['otDays','Leave days worked'],['woWorked','Week-offs worked'],['advance','Advance ₹'],['bills','Store bills ₹']];
 const SLOTS={photo:['Photo',true],aadhaar:['Aadhaar card'],passbook:['Bank passbook'],other:['Other (PAN, certificates)']};
 
@@ -411,7 +471,7 @@ function vSetup(){
  <div class="panel"><h2>Manager access</h2><p class="mute" style="margin:6px 0 4px">Turn each option on or off. Changes apply on the manager’s phone straight away.</p>
  <div class="pgrid">${PERMS.map(([g,items])=>`<div><h3>${g}</h3>${items.map(([k,l,h])=>`<label class="sw"><span>${l}${h?`<small>${h}</small>`:''}</span><input type="checkbox" data-perm="${k}" ${P(k)?'checked':''}></label>`).join('')}</div>`).join('')}
  <div><h3>Money</h3><label class="sw"><span>See salaries, payments and incentives<small>Always off — kept in a part of the database only you can read</small></span><input type="checkbox" disabled></label></div></div></div>
- <div class="panel"><h2>Theme</h2><p class="mute" style="margin-top:6px">Applies for everyone using the app. Dark mode follows each phone’s setting.</p><div class="skins">${SKINS.map(([k,n])=>`<button class="skin" data-skin="${k}" data-act="skin" data-s="${k}" aria-pressed="${(S.cfg.theme||'peacock')===k}"><i></i><b>${n}</b></button>`).join('')}</div></div>
+ <div class="panel"><h2>Theme</h2><p class="mute" style="margin-top:6px">Applies for everyone using the app. Dark mode follows each phone’s setting.</p><div class="skins">${SKINS.map(([k,n])=>`<button class="skin" data-skin="${k}" data-act="skin" data-s="${k}" aria-pressed="${document.documentElement.dataset.skin===k}"><i></i><b>${n}</b></button>`).join('')}</div></div>
  <div class="panel"><h2>Stores and rent</h2><p class="mute" style="margin:6px 0 16px">Rent is added to each store’s monthly total, as in your Excel.</p><div id="stores">${S.stores.map((s,i)=>storeRow(s,i)).join('')}</div>
  <div class="ttl"><button class="btn ghost sm" data-act="addStore">+ Add store</button><button class="btn" data-act="saveStores">Save stores</button></div></div>
  <div class="panel"><h2>Salary rules</h2><div class="fields" style="margin-top:14px">
@@ -552,7 +612,7 @@ document.addEventListener('click',ev=>{
   case'addStore':$('#stores').insertAdjacentHTML('beforeend',storeRow({},$$('#stores .srow').length));$('#stores .srow:last-child .sn').focus();break;
   case'saveStores':saveStores();break;
   case'saveRules':saveRules();break;
-  case'skin':{const s=a.dataset.s;S.cfg={...S.cfg,theme:s};applySkin();S.db.doc('p/config').set({...S.cfg}).then(()=>toast('Theme saved'),()=>toast('Could not save theme',true));render();break}
+  case'skin':{const s=a.dataset.s;S.cfg={...S.cfg,theme:s,themeV:2};applySkin();S.db.doc('p/config').set({...S.cfg}).then(()=>toast('Theme saved'),()=>toast('Could not save theme',true));render();break}
   case'pvOn':S.pv=true;S.store='all';location.hash='';route();break;
   case'exitPv':S.pv=false;location.hash='setup';route();break;
   case'lock':S.db.doc('p/locks').set({months:{...S.locks,[a.dataset.m]:!S.locks[a.dataset.m]}}).catch(()=>toast('Could not change lock',true));break;

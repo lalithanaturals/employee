@@ -1,7 +1,7 @@
 /* Lalitha Naturals Salary Book – offline support.
    Change CACHE_VERSION on every release so phones pick up the new app.
    Only the app's own files are cached; salary data always comes from the Google Sheet. */
-const CACHE_VERSION = 'ln-salary-v2';
+const CACHE_VERSION = 'ln-salary-v3';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', event => {
