@@ -727,7 +727,7 @@ document.addEventListener('pointermove',ev=>{const c=ev.target.closest&&ev.targe
 
 /* ---------- start ---------- */
 /* ---------- Google Sheet connection ---------- */
-const APP_VERSION='1.5.0';
+const APP_VERSION='1.5.1';
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbx5uXZdC3Vi1c70TNhgM2BhHZKtWsPMtT6s_zPt4tV44KoEiSs6cbG-YlnaXj_zqkDD/exec';   // Apps Script web app URL (ends in /exec). Left blank: the app asks for it once.
 const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
 const apiUrl=()=>SCRIPT_URL||lsGet('lnsb_url')||'';
@@ -791,7 +791,7 @@ function forgotView(step,info){
  <p class="err" id="rerr">${esc(info||'')}</p><button class="btn big" data-act="forgotSend">Email me a code</button>
  <p class="mute" style="font-size:14px">Manager? Ask the admin — they can set a new manager PIN in Setup.</p><button type="button" class="lnk" data-act="toLogin" style="justify-self:center">Back to sign in</button><p class="vers">Salary Book v${APP_VERSION}</p></div>`;
  setTimeout(()=>$('#rf [name=code]')?.focus(),50)}
-async function forgotSend(a){if(a)a.disabled=true;try{const j=await api({action:'forgot'});forgotView(2,j.to);toast(j.again?'Code already sent — check your email':'Code sent — check your email')}catch(e){if(a)a.disabled=false;const el=$('#rerr');if(el)el.textContent=e.code==='error'&&/Unknown action/.test(e.message)?'The Google Script needs the latest update first.':e.message}}
+async function forgotSend(a){if(a)a.disabled=true;try{const j=await api({action:'forgot'});forgotView(2,j.to);toast(j.again?'Code already sent — check your email':'Code sent — check your email')}catch(e){if(a)a.disabled=false;const el=$('#rerr');if(el)el.textContent=e instanceof TypeError||e.code==='net'?'Google hasn’t allowed the Salary Book to send email yet. The owner must open the Apps Script, choose authorize → Run and press Allow once. Then try again.':e.code==='error'&&/Unknown action/.test(e.message)?'The Google Script needs the latest update first.':e.message}}
 async function resetPin(f){const fd=new FormData(f),c=String(fd.get('code')).trim(),p1=String(fd.get('p1')).trim(),err=$('#rerr');
  if(!/^\d{6}$/.test(c)){err.textContent='Enter the 6-digit code from the email.';return}
  if(!/^\d{6,12}$/.test(p1)){err.textContent='Use 6 to 12 digits for the new PIN.';return}
