@@ -66,6 +66,7 @@ nav a[aria-current]{background:#fff;color:var(--brand2)}
 .skin i::after{content:"";position:absolute;right:12px;bottom:-12px;width:24px;height:24px;border-radius:50%;background:var(--accent);border:3px solid var(--card)}
 .skin b{display:block;padding:14px 12px 10px;font-size:15px}
 .ro input:disabled,.ro select:disabled,.ro textarea:disabled{background:var(--panel);color:var(--ink);opacity:1}
+.vers{text-align:center;font-size:12px;color:var(--mute);margin:4px 0 0;letter-spacing:.04em}
 .hid{font-size:14px;color:var(--mute);padding:10px 12px;border-radius:10px;background:var(--panel)}
 main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 60px}
 a{color:var(--blue)}
@@ -571,6 +572,7 @@ function vSetup(){
  <label class="f wide"><span>Incentive quarters start in</span><select id="sCyc">${[1,2,3].map(v=>{const q=[0,3,6,9].map(d=>MON[(v-1+d)%12]).join(', ');return`<option value="${v}" ${((+S.set.cycleStart||11)-1)%3===v-1?'selected':''}>${q} (paid in the 4th month)</option>`}).join('')}</select></label></div>
  <div class="ttl" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="saveRules">Save rules</button></div></div>
  <div class="panel"><h2>Lock months</h2><p class="mute" style="margin:6px 0 14px">A locked month can’t be changed by the manager.</p><div class="locks">${ms.map(x=>`<button class="chip" data-act="lock" data-m="${x}" aria-pressed="${!!S.locks[x]}">${S.locks[x]?'Locked · ':''}${mLabel(x)}</button>`).join('')}</div></div>
+ <div class="panel"><h2>App version</h2><p style="margin-top:8px">App <b>v${APP_VERSION}</b> · Google Script <b>${S.sv?'v'+esc(S.sv):'older than v1.5.0'}</b>${S.sv===APP_VERSION?'':' <span class="pill warn">Script needs updating</span>'}</p><p class="mute" style="margin-top:4px">${esc(location.origin+location.pathname)}</p></div>
  <div class="panel"><h2>Sharing, PINs and backup</h2><p style="margin:8px 0 14px">Send your manager the app link <b>${esc(location.origin+location.pathname)}</b> and the <b>manager PIN</b>. On their phone they open the link and tap <b>Add to Home screen</b>. Salaries, payments and incentives never leave the Google Sheet for the manager PIN.</p>
  <div class="fields"><label class="f"><span>New manager PIN (6–12 digits)</span><input id="pinM" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label><label class="f"><span>New admin PIN (6–12 digits)</span><input id="pinA" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>
  <div><button class="btn ghost sm" data-act="pinSave" data-w="MANAGER">Change manager PIN</button></div><div><button class="btn ghost sm" data-act="pinSave" data-w="ADMIN">Change admin PIN</button></div></div>
@@ -682,6 +684,9 @@ document.addEventListener('click',ev=>{
   case'viewDoc':{const d=ED.docs[a.dataset.kind]?.[+a.dataset.i];if(d)getFile(d.id).then(showLb,()=>toast('Could not open the document',true));break}
   case'openDoc':{const w=window.open('','_blank');getFile(a.dataset.id).then(u=>{if(w)w.location.href=u;else showLb(u)},()=>{w&&w.close();toast('Could not open the document',true)});break}
   case'signout':signOut();break;
+  case'forgot':forgotView(1);break;
+  case'forgotSend':forgotSend(a);break;
+  case'toLogin':loginView();break;
   case'resetUrl':lsSet('lnsb_url',null);loginView();break;
   case'retry':location.reload();break;
   case'doRestore':{a.disabled=true;api({action:'restore',docs:S.restore}).then(j=>{applyRes(j);closeModal();toast('Backup restored')},e=>{a.disabled=false;toast(e.message,true)});break}
@@ -715,13 +720,14 @@ document.addEventListener('input',ev=>{const t=ev.target;
 document.addEventListener('change',ev=>{const t=ev.target;if(t.matches('input[type=file][data-kind]'))upload(t);
  else if(t.id==='restoreF')restoreFile(t);
  else if(t.matches('input[data-perm]')&&adm()){const perms={...DPERM,...(S.cfg.perms||{}),[t.dataset.perm]:t.checked};S.cfg={...S.cfg,perms};S.db.doc('p/config').set({...S.cfg}).then(()=>toast('Manager access updated'),()=>{toast('Could not save',true);t.checked=!t.checked})}});
-document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;if(f.id==='lf')login(f);else if(f.id==='sf')setupPins(f);else if(f.id==='ef')saveEmp(f);else if(f.id==='pf')savePay(f);else if(f.id==='cf')saveCyc(f)});
+document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;if(f.id==='lf')login(f);else if(f.id==='rf')resetPin(f);else if(f.id==='sf')setupPins(f);else if(f.id==='ef')saveEmp(f);else if(f.id==='pf')savePay(f);else if(f.id==='cf')saveCyc(f)});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},0));
 window.addEventListener('hashchange',route);
 document.addEventListener('pointermove',ev=>{const c=ev.target.closest&&ev.target.closest('.card,.kpi,.cyc,.hbig');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px')},{passive:true});
 
 /* ---------- start ---------- */
 /* ---------- Google Sheet connection ---------- */
+const APP_VERSION='1.5.0';
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbx5uXZdC3Vi1c70TNhgM2BhHZKtWsPMtT6s_zPt4tV44KoEiSs6cbG-YlnaXj_zqkDD/exec';   // Apps Script web app URL (ends in /exec). Left blank: the app asks for it once.
 const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
 const apiUrl=()=>SCRIPT_URL||lsGet('lnsb_url')||'';
@@ -732,7 +738,7 @@ async function api(body){
  if(!j.ok)throw Object.assign(new Error(j.error||'Error'),{code:j.code||'error'});return j}
 const DB={docs:{},ver:0,loaded:false,subs:new Set(),wseq:0,busy:false};
 const notify=()=>DB.subs.forEach(f=>{try{f()}catch(e){console.error(e)}});
-function applyRes(j){if(j.docs)DB.docs=j.docs;DB.ver=j.ver;DB.loaded=true;S.lastSync=Date.now();S.offline=false;notify();syncTag()}
+function applyRes(j){if(j.scriptVersion)S.sv=j.scriptVersion;if(j.docs)DB.docs=j.docs;DB.ver=j.ver;DB.loaded=true;S.lastSync=Date.now();S.offline=false;notify();syncTag()}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function makeDb(){
  const snapDoc=p=>({id:p.split('/').pop(),exists:p in DB.docs,data:()=>DB.docs[p],metadata:{fromCache:false}});
@@ -775,13 +781,31 @@ async function setupPins(f){const fd=new FormData(f),a=String(fd.get('a')).trim(
  f.querySelector('[type=submit]').disabled=true;
  try{await api({action:'init',adminPin:a,managerPin:m});SES.pin=a;lsSet('lnsb_pin',a);start(await api({action:'pull'}));toast('PINs saved. Give your manager the manager PIN.')}
  catch(e){f.querySelector('[type=submit]').disabled=false;err.textContent=e.message}}
+function forgotView(step,info){
+ $('#main').innerHTML=step===2?`<form class="login" id="rf"><h1>Set a new admin PIN</h1><p class="mute">We emailed a 6-digit code to <b>${esc(info||'the owner’s Gmail')}</b>. It works for 15 minutes.</p>
+ <label class="f"><span>Code from the email</span><input class="pin" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+ <label class="f"><span>New admin PIN (6–12 digits)</span><input class="pin" name="p1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" required></label>
+ <label class="f"><span>New admin PIN again</span><input class="pin" name="p2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" required></label>
+ <p class="err" id="rerr"></p><button class="btn big" type="submit">Save new PIN and open</button><button type="button" class="lnk" data-act="forgotSend" style="justify-self:center">Send the code again</button><button type="button" class="lnk" data-act="toLogin" style="justify-self:center">Back to sign in</button><p class="vers">Salary Book v${APP_VERSION}</p></form>`
+ :`<div class="login"><h1>Forgot admin PIN?</h1><p class="mute">We’ll email a one-time code to the Google account that owns the Salary Book (lalithanaturals Gmail). Use it to choose a new admin PIN. Your data and the manager PIN stay the same.</p>
+ <p class="err" id="rerr">${esc(info||'')}</p><button class="btn big" data-act="forgotSend">Email me a code</button>
+ <p class="mute" style="font-size:14px">Manager? Ask the admin — they can set a new manager PIN in Setup.</p><button type="button" class="lnk" data-act="toLogin" style="justify-self:center">Back to sign in</button><p class="vers">Salary Book v${APP_VERSION}</p></div>`;
+ setTimeout(()=>$('#rf [name=code]')?.focus(),50)}
+async function forgotSend(a){if(a)a.disabled=true;try{const j=await api({action:'forgot'});forgotView(2,j.to);toast(j.again?'Code already sent — check your email':'Code sent — check your email')}catch(e){if(a)a.disabled=false;const el=$('#rerr');if(el)el.textContent=e.code==='error'&&/Unknown action/.test(e.message)?'The Google Script needs the latest update first.':e.message}}
+async function resetPin(f){const fd=new FormData(f),c=String(fd.get('code')).trim(),p1=String(fd.get('p1')).trim(),err=$('#rerr');
+ if(!/^\d{6}$/.test(c)){err.textContent='Enter the 6-digit code from the email.';return}
+ if(!/^\d{6,12}$/.test(p1)){err.textContent='Use 6 to 12 digits for the new PIN.';return}
+ if(p1!==String(fd.get('p2')).trim()){err.textContent='The two PINs don’t match.';return}
+ f.querySelector('[type=submit]').disabled=true;
+ try{await api({action:'resetAdmin',code:c,newPin:p1});SES.pin=p1;lsSet('lnsb_pin',p1);start(await api({action:'pull'}));toast('New admin PIN saved')}
+ catch(e){f.querySelector('[type=submit]').disabled=false;err.textContent=e.message}}
 function loginView(msg){
  const needUrl=!apiUrl();
  $('#main').innerHTML=`<form class="login" id="lf"><h1>${needUrl?'Connect your Google Sheet':'Enter your PIN'}</h1>
  ${needUrl?`<p class="mute">Paste the Apps Script web app URL (it starts with https://script.google.com/macros/s/ and ends with /exec).</p><label class="f"><span>Web app URL</span><input name="url" type="url" required></label>`:'<p class="mute">Admin and manager each have their own PIN.</p>'}
  <label class="f"><span>PIN</span><input class="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" required></label>
  <label class="chk"><input type="checkbox" name="keep" checked> Keep me signed in on this phone</label>
- <p class="err" id="lerr">${esc(msg||'')}</p><button class="btn big" type="submit">Open Salary Book</button>${needUrl?'':'<button type="button" class="lnk" data-act="resetUrl" style="justify-self:center">Use a different Google Sheet</button>'}</form>`;
+ <p class="err" id="lerr">${esc(msg||'')}</p><button class="btn big" type="submit">Open Salary Book</button>${needUrl?'':'<button type="button" class="lnk" data-act="forgot" style="justify-self:center">Forgot admin PIN?</button>'}<p class="vers">Salary Book v${APP_VERSION}</p></form>`;
  setTimeout(()=>$('#lf [name=pin]')?.focus(),50)}
 async function login(f){const fd=new FormData(f),err=$('#lerr'),btn=f.querySelector('[type=submit]');
  if(fd.has('url')){const u=String(fd.get('url')).trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){err.textContent='That doesn’t look like an Apps Script web app URL.';return}lsSet('lnsb_url',u)}

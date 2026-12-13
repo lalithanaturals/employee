@@ -53,3 +53,21 @@ Phones check for changes every 15 seconds and whenever the app is reopened.
 | `index.html` | the app |
 | `SalaryBook-AppsScript.gs` | Google Apps Script backend |
 | `manifest.json`, `sw.js`, `icon-*.png` | install-to-home-screen and offline support |
+
+## Forgot the admin PIN?
+
+On the sign-in screen tap **Forgot admin PIN? → Email me a code**. A 6-digit code goes to the Google account that owns the script (lalithanaturals@gmail.com). Enter it with a new admin PIN; your data and the manager PIN stay the same. Codes last 15 minutes, and 5 wrong codes cancel a code.
+A manager who forgets their PIN asks the admin, who sets a new one in **Setup → Sharing, PINs and backup**.
+
+## Version history
+
+The app shows its version on the sign-in screen and in **Setup → App version**, next to the Google Script version.
+
+| Version | Date | Changes |
+|---|---|---|
+| 1.5.0 | 13 Dec 2026 | Forgot-PIN email reset; app and script versions shown in the app |
+| 1.4.0 | 1 Dec 2026 | Animations, coloured icon tiles, Sora headings |
+| 1.3.0 | 1 Dec 2026 | Noir dark premium theme (default) |
+| 1.2.0 | 1 Dec 2026 | GitHub Pages + Google Sheet backend, PIN logins, installable app |
+| 1.1.0 | 1 Dec 2026 | Manager access switches, themes |
+| 1.0.0 | 1 Dec 2026 | First version: payroll, attendance, staff documents, incentives |

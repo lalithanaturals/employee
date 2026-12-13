@@ -35,6 +35,7 @@
  * ------------------------------------------------------------------------
  */
 
+const SCRIPT_VERSION = '1.5.0';
 const ADMIN_PIN   = 'change-me-admin';
 const MANAGER_PIN = 'change-me-manager';
 const DOCS_FOLDER = 'LN Salary Book – Staff Documents';
@@ -57,7 +58,7 @@ function doPost(e) {
   let req;
   try { req = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, error: 'Bad request' }); }
   const unset = /^change-me/.test(pin_('ADMIN')) || /^change-me/.test(pin_('MANAGER'));
-  if (req.action === 'status') return json_({ ok: true, needsSetup: unset });
+  if (req.action === 'status') return json_({ ok: true, needsSetup: unset, scriptVersion: SCRIPT_VERSION });
   if (unset) {
     // First run: the owner chooses both PINs from the app; nobody else ever sees them.
     if (req.action === 'init') {
@@ -74,6 +75,9 @@ function doPost(e) {
     }
     return json_({ ok: false, code: 'setup', error: 'Choose your PINs to finish setting up.' });
   }
+  // Forgotten admin PIN: a one-time code goes to the Google account that owns this script
+  if (req.action === 'forgot') return json_(forgot_());
+  if (req.action === 'resetAdmin') return json_(resetAdmin_(req));
   const cache = CacheService.getScriptCache();
   const fails = Number(cache.get('fails') || 0);
   if (fails >= 10) return json_({ ok: false, code: 'locked', error: 'Too many wrong PINs. Try again in 10 minutes.' });
@@ -160,8 +164,8 @@ function filter_(role, docs) {
 
 function pull_(role, since) {
   const ver = version_();
-  if (since && Number(since) === ver) return { ok: true, same: true, ver, role };
-  return { ok: true, ver, role, docs: filter_(role, readAll_().docs) };
+  if (since && Number(since) === ver) return { ok: true, same: true, ver, role, scriptVersion: SCRIPT_VERSION };
+  return { ok: true, ver, role, scriptVersion: SCRIPT_VERSION, docs: filter_(role, readAll_().docs) };
 }
 
 function write_(role, ops) {
@@ -315,5 +319,41 @@ function setPin_(which, newPin) {
   const other = pin_(which === 'ADMIN' ? 'MANAGER' : 'ADMIN');
   if (newPin === other) throw new Error('Admin and manager PINs must be different');
   PropertiesService.getScriptProperties().setProperty(which + '_PIN', newPin);
+  return { ok: true };
+}
+
+// ============================================================================
+// Forgotten admin PIN – emailed one-time code
+// ============================================================================
+function owner_() { return Session.getEffectiveUser().getEmail(); }
+function mask_(e) { const p = String(e || '').split('@'); return p.length < 2 ? '' : p[0].slice(0, 2) + '•••@' + p[1]; }
+function forgot_() {
+  const cache = CacheService.getScriptCache(), to = owner_();
+  if (!to) throw new Error('Could not find the owner email');
+  if (cache.get('resetSent')) return { ok: true, sent: true, again: true, to: mask_(to) };
+  const code = String(100000 + Math.floor(Math.random() * 900000));
+  cache.put('resetCode', code, 900); cache.put('resetTries', '0', 900); cache.put('resetSent', '1', 90);
+  MailApp.sendEmail({
+    to: to,
+    subject: 'Salary Book – admin PIN reset code ' + code,
+    body: 'Your code to set a new Salary Book admin PIN is: ' + code + '\n\n' +
+          'Enter it in the app within 15 minutes.\n' +
+          'If you did not ask for this, ignore this email – your PIN has not changed.\n\n' +
+          'https://lalithanaturals.github.io/employee/'
+  });
+  return { ok: true, sent: true, to: mask_(to) };
+}
+function resetAdmin_(req) {
+  const cache = CacheService.getScriptCache(), code = cache.get('resetCode');
+  if (!code) return { ok: false, error: 'The code has expired. Ask for a new one.' };
+  const tries = Number(cache.get('resetTries') || 0) + 1;
+  cache.put('resetTries', String(tries), 900);
+  if (tries > 5) { cache.remove('resetCode'); return { ok: false, error: 'Too many wrong codes. Ask for a new one.' }; }
+  if (String(req.code || '').trim() !== code) return { ok: false, error: 'That code is not right.' };
+  const pin = String(req.newPin || '');
+  if (!/^\d{6,12}$/.test(pin)) return { ok: false, error: 'Use 6 to 12 digits for the new PIN' };
+  if (pin === pin_('MANAGER')) return { ok: false, error: 'Admin and manager PINs must be different' };
+  PropertiesService.getScriptProperties().setProperty('ADMIN_PIN', pin);
+  cache.remove('resetCode'); cache.remove('fails');
   return { ok: true };
 }
