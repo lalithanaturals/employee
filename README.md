@@ -65,6 +65,7 @@ The app shows its version on the sign-in screen and in **Setup → App version**
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.6.0 | 13 Dec 2026 | Design page: 28 themes (Salary Book, Vendor Payments, My House), sharp or rounded corners, 6 fonts, light/dark/auto, animation level; sharp edges by default; smoother page transitions, scroll reveal, loading shimmer |
 | 1.5.1 | 13 Dec 2026 | Clear message when Google hasn’t yet allowed reset emails |
 | 1.5.0 | 13 Dec 2026 | Forgot-PIN email reset; app and script versions shown in the app |
 | 1.4.0 | 1 Dec 2026 | Animations, coloured icon tiles, Sora headings |
