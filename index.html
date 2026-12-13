@@ -531,6 +531,23 @@ main.anim .mbar,main.anim .ttl,main.anim h1,main.anim .hbig,main.anim .kpis>*,ma
 :root[data-pop] :focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
 :root[data-pop=light] :focus-visible{outline-color:#6a35ff!important}
 @media(max-width:720px){:root[data-pop] nav a{font-family:Inter,system-ui,sans-serif!important;font-size:11px;letter-spacing:-.01em}:root[data-pop] nav{background:var(--P0)!important;border:1px solid var(--Pbd)!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:4px 4px 0 var(--edge)!important}:root[data-pop] nav a{border-radius:0!important}}
+/* ===== Smooth motion (GPU-only: transform + opacity) ===== */
+nav .ind{left:0!important;top:0!important;transform-origin:0 0;will-change:transform;transition:transform .42s var(--ease),background-color .3s!important}
+@keyframes riseM{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+@media(max-width:720px),(pointer:coarse){
+ main.anim .mbar,main.anim .ttl,main.anim h1,main.anim .hbig,main.anim .kpis>*,main.anim .cards>*,main.anim .store,main.anim .panel,main.anim .cycles>*,main.anim .bar,main.anim .submit,main.anim .tw,main.anim .login,main.anim .dsec{animation-name:riseM!important;animation-duration:.34s!important;animation-timing-function:cubic-bezier(.2,.8,.2,1)!important;animation-delay:0s!important}
+ main.anim .kpis>:nth-child(2),main.anim .cards>:nth-child(2),main.anim .store:nth-of-type(2),main.anim .panel:nth-of-type(2){animation-delay:.04s!important}
+ main.anim .kpis>:nth-child(n+3),main.anim .cards>:nth-child(n+3),main.anim .store:nth-of-type(n+3),main.anim .panel:nth-of-type(n+3){animation-delay:.08s!important}
+ .rv{filter:none!important;transform:translate3d(0,14px,0)}
+ .rv.in{filter:none!important;transition:opacity .4s ease,transform .4s cubic-bezier(.2,.8,.2,1)!important}
+ body{background-attachment:scroll!important}
+ :root[data-skin=noir] nav{background:#141417!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ :root[data-glass="1"] nav,:root[data-glass="1"] .top{-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}
+ .modal{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ nav{transform:translateZ(0)}
+ nav a,nav a .ni{transition:color .2s ease,transform .2s ease!important}
+ .cards>*,.store{content-visibility:auto;contain-intrinsic-size:auto 420px}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -697,11 +714,13 @@ function cycleData(c){const ms=[c,addM(c,1),addM(c,2)];const emps=S.emps.filter(
 let rq=0,pend=false;
 function schedule(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})}
 const busy=()=>{const a=document.activeElement;return a&&$('#main').contains(a)&&a.matches('input,select,textarea')};
-function renderNav(){const vs=S.role&&S.role!=='view'?views():[];const nav=$('#nav'),sig=vs.map(v=>v[0]).join()+'|'+S.view;if(nav.dataset.sig!==sig){nav.dataset.sig=sig;nav.innerHTML='<span class="ind"></span>'+vs.map(([k,l])=>`<a href="#${k}" ${S.view===k?'aria-current="page"':''}>${tile(k)}<span>${l}</span></a>`).join('');moveInd()}const t=$('#roleTag');t.hidden=!S.role||S.role==='view';t.textContent=adm()?'Admin':(S.who&&S.who!=='Manager'?'Manager · '+S.who:'Manager');$('#pv').hidden=!S.pv}
-let indPos=null;
-function moveInd(){const nav=$('#nav'),ind=$('.ind',nav),a=$('a[aria-current]',nav);if(!ind)return;if(!a){ind.style.opacity=0;return}
- const to={left:a.offsetLeft+'px',top:a.offsetTop+'px',width:a.offsetWidth+'px',height:a.offsetHeight+'px'};
- if(indPos){ind.style.transition='none';Object.assign(ind.style,indPos);ind.offsetWidth;ind.style.transition=''}Object.assign(ind.style,to);ind.style.opacity=1;indPos=to}
+function renderNav(){const vs=S.role&&S.role!=='view'?views():[];const nav=$('#nav'),sig=vs.map(v=>v[0]).join();if(nav.dataset.sig!==sig){nav.dataset.sig=sig;indPos=null;nav.innerHTML='<span class="ind"></span>'+vs.map(([k,l])=>`<a href="#${k}" ${S.view===k?'aria-current="page"':''}>${tile(k)}<span>${l}</span></a>`).join('');moveInd()}else{const cur=$(`a[href="#${S.view}"]`,nav);if(cur&&!cur.hasAttribute('aria-current')){$$('a[aria-current]',nav).forEach(x=>x.removeAttribute('aria-current'));cur.setAttribute('aria-current','page');moveInd(cur)}}const t=$('#roleTag');t.hidden=!S.role||S.role==='view';t.textContent=adm()?'Admin':(S.who&&S.who!=='Manager'?'Manager · '+S.who:'Manager');$('#pv').hidden=!S.pv}
+var indPos=null;
+function moveInd(a){const nav=$('#nav'),ind=$('.ind',nav);a=a||$('a[aria-current]',nav);if(!ind)return;if(!a){ind.style.opacity=0;return}
+ const to={x:a.offsetLeft,y:a.offsetTop,w:a.offsetWidth,h:a.offsetHeight};
+ ind.style.width=to.w+'px';ind.style.height=to.h+'px';
+ if(indPos&&(indPos.x!==to.x||indPos.y!==to.y||indPos.w!==to.w)){ind.style.transition='none';ind.style.transform=`translate3d(${indPos.x}px,${indPos.y}px,0) scale(${indPos.w/to.w},${indPos.h/to.h})`;ind.offsetWidth;ind.style.transition=''}
+ ind.style.transform=`translate3d(${to.x}px,${to.y}px,0)`;ind.style.opacity=1;indPos=to}
 window.addEventListener('resize',()=>{indPos=null;moveInd()});
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 function countUp(root){if(RM.matches)return;$$('.huge,.kpi b,.bigamt',root).forEach(el=>{const t=el.textContent,m=t.match(/^₹([\d,]+)$/);if(!m)return;const end=+m[1].replace(/,/g,'');if(!end)return;const t0=performance.now(),d=1100;
@@ -725,7 +744,12 @@ function render(){
  if(fresh)render.c=performance.now();if(performance.now()-(render.c||0)<500)countUp(m);
  if(fresh)reveal(m);
 }
-function route(){const vs=views();const h=location.hash.slice(1),nv=vs.some(v=>v[0]===h)?h:(vs[0]?.[0]||''),go=()=>{S.view=nv;render();window.scrollTo(0,0)};if(S.view&&nv!==S.view&&document.startViewTransition&&dget('motion')!=='off'&&!RM.matches&&!busy())document.startViewTransition(go);else go()}
+const MOB=matchMedia('(max-width:720px),(pointer:coarse)');
+function route(){const vs=views();const h=location.hash.slice(1),nv=vs.some(v=>v[0]===h)?h:(vs[0]?.[0]||''),go=()=>{S.view=nv;window.scrollTo(0,0);render()};
+ if(S.view&&nv!==S.view&&MOB.matches){/* phone: move the highlight first (runs on the GPU), then draw the page on the next frame */
+  const nav=$('#nav'),a=nav&&$(`a[href="#${nv}"]`,nav);if(a){$$('a[aria-current]',nav).forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','page');moveInd(a)}
+  requestAnimationFrame(()=>requestAnimationFrame(go));return}
+ if(S.view&&nv!==S.view&&document.startViewTransition&&dget('motion')!=='off'&&!RM.matches&&!busy())document.startViewTransition(go);else go()}
 window.addEventListener('scroll',()=>{const t=$('.top');if(t)t.classList.toggle('scrolled',scrollY>4)},{passive:true});
 const mbar=(lock=true)=>`<div class="mbar"><button class="ib" data-act="mprev" aria-label="Previous month">‹</button><h1>${mLabel(S.month)}</h1><button class="ib" data-act="mnext" aria-label="Next month" ${S.month>=curM?'disabled':''}>›</button>${lock&&S.locks[S.month]?'<span class="pill lock">Locked</span>':''}</div>`;
 const chips=()=>`<div class="chips" role="group" aria-label="Store">${[['all','All stores'],...S.stores.map(s=>[s.id,s.name])].map(([id,n])=>`<button class="chip" data-act="store" data-id="${esc(id)}" aria-pressed="${S.store===id}">${id==='all'?'':bullet(id)}${esc(n)}</button>`).join('')}</div>`;
@@ -1008,7 +1032,7 @@ document.addEventListener('pointermove',ev=>{const c=ev.target.closest&&ev.targe
 
 /* ---------- start ---------- */
 /* ---------- Google Sheet connection ---------- */
-const APP_VERSION='1.9.0',NEED_SCRIPT='1.7.0',vNum=v=>String(v).split('.').reduce((a,x)=>a*1000+(+x||0),0);
+const APP_VERSION='1.9.1',NEED_SCRIPT='1.7.0',vNum=v=>String(v).split('.').reduce((a,x)=>a*1000+(+x||0),0);
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbx5uXZdC3Vi1c70TNhgM2BhHZKtWsPMtT6s_zPt4tV44KoEiSs6cbG-YlnaXj_zqkDD/exec';   // Apps Script web app URL (ends in /exec). Left blank: the app asks for it once.
 const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
 const apiUrl=()=>SCRIPT_URL||lsGet('lnsb_url')||'';
