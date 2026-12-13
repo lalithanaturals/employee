@@ -54,6 +54,12 @@ Phones check for changes every 15 seconds and whenever the app is reopened.
 | `SalaryBook-AppsScript.gs` | Google Apps Script backend |
 | `manifest.json`, `sw.js`, `icon-*.png` | install-to-home-screen and offline support |
 
+## Managers and locking
+
+Admin adds each manager in **Setup → Managers & auto-lock** with their name and a 4–8 digit PIN. The sign-in screen asks “Who’s using the app?”; managers sign in every time the app opens and are locked out again after the chosen idle time (1–30 minutes). Five wrong PINs pause that name for 5 minutes. Optionally, each manager sign-in also needs a 6-digit code emailed to the owner. Changing or removing a manager signs them out on every phone. Saved attendance and staff records show who saved them.
+
+Manager PINs are stored hashed in the Apps Script's Script Properties, never in the Sheet. Until the first manager is added, the old shared manager PIN keeps working.
+
 ## Forgot the admin PIN?
 
 On the sign-in screen tap **Forgot admin PIN? → Email me a code**. A 6-digit code goes to the Google account that owns the script (lalithanaturals@gmail.com). Enter it with a new admin PIN; your data and the manager PIN stay the same. Codes last 15 minutes, and 5 wrong codes cancel a code.
@@ -65,6 +71,7 @@ The app shows its version on the sign-in screen and in **Setup → App version**
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.7.0 | 13 Dec 2026 | Manager lock like Vendor Payments: each manager has their own name and PIN, “Who’s using the app?” sign-in, 5 wrong tries pause, optional emailed code, auto-lock after idle time, welcome card, “Saved by” names |
 | 1.6.0 | 13 Dec 2026 | Design page: 28 themes (Salary Book, Vendor Payments, My House), sharp or rounded corners, 6 fonts, light/dark/auto, animation level; sharp edges by default; smoother page transitions, scroll reveal, loading shimmer |
 | 1.5.1 | 13 Dec 2026 | Clear message when Google hasn’t yet allowed reset emails |
 | 1.5.0 | 13 Dec 2026 | Forgot-PIN email reset; app and script versions shown in the app |

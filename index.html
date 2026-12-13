@@ -413,6 +413,26 @@ main.anim .mbar,main.anim .ttl,main.anim h1,main.anim .hbig,main.anim .kpis>*,ma
 :root[data-motion=subtle] body::before{animation:none!important}
 :root[data-motion=off] *,:root[data-motion=off] *::before,:root[data-motion=off] *::after{animation:none!important;transition:none!important}
 :root[data-motion=off] .rv{opacity:1;transform:none;filter:none}
+[hidden]{display:none!important}
+/* Manager sign-in, welcome card, managers list */
+.lhd{display:flex;align-items:center;gap:14px}.lic .ni{width:46px;height:46px}.lic .ni svg{width:24px;height:24px}
+.login h1{font-size:26px}
+.otpnote{font-size:14px;padding:10px 12px;border:1px solid var(--line);background:var(--panel);border-radius:var(--rs);margin:0 0 10px}
+.otpa{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}
+.byl{display:block;font-size:12px;color:var(--mute);margin-top:6px}
+.mlist{display:grid;border:1px solid var(--line);border-radius:var(--rs)}
+.mrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line)}.mrow:last-child{border-bottom:0}
+.mrow .av{width:38px;height:38px;font-size:14px}
+.mlist>p{padding:12px;margin:0}
+.mform{margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.wl{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:95;animation:wlin .6s var(--ease) both;cursor:pointer}
+.wl.out{animation:wlout .45s var(--ease) both}
+.wlc{display:flex;align-items:center;gap:14px;padding:14px 20px 14px 14px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 24px 60px rgb(0 0 0/.35)}
+.wlc b{display:block;font-family:var(--fh);font-size:18px}.wlc span{font-size:13px;color:var(--mute)}
+.wla{width:46px;height:46px;display:grid;place-items:center;border-radius:var(--rc);font-family:var(--fh);font-weight:800;color:var(--onb,#fff);background:linear-gradient(140deg,var(--brand),var(--brand2));flex:none}
+@keyframes wlin{from{opacity:0;transform:translate(-50%,-16px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes wlout{to{opacity:0;transform:translate(-50%,-12px)}}
+:root[data-skin=noir] .wla{color:#0b0b0d;background:linear-gradient(140deg,#f7ebcf,#cfae6c)}
 /* Design page */
 .dsec{margin-bottom:28px}
 .dsec>h2{margin-bottom:6px}
@@ -599,7 +619,7 @@ function cycleData(c){const ms=[c,addM(c,1),addM(c,2)];const emps=S.emps.filter(
 let rq=0,pend=false;
 function schedule(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})}
 const busy=()=>{const a=document.activeElement;return a&&$('#main').contains(a)&&a.matches('input,select,textarea')};
-function renderNav(){const vs=S.role&&S.role!=='view'?views():[];const nav=$('#nav'),sig=vs.map(v=>v[0]).join()+'|'+S.view;if(nav.dataset.sig!==sig){nav.dataset.sig=sig;nav.innerHTML='<span class="ind"></span>'+vs.map(([k,l])=>`<a href="#${k}" ${S.view===k?'aria-current="page"':''}>${tile(k)}<span>${l}</span></a>`).join('');moveInd()}const t=$('#roleTag');t.hidden=!S.role||S.role==='view';t.textContent=adm()?'Admin':'Manager';$('#pv').hidden=!S.pv}
+function renderNav(){const vs=S.role&&S.role!=='view'?views():[];const nav=$('#nav'),sig=vs.map(v=>v[0]).join()+'|'+S.view;if(nav.dataset.sig!==sig){nav.dataset.sig=sig;nav.innerHTML='<span class="ind"></span>'+vs.map(([k,l])=>`<a href="#${k}" ${S.view===k?'aria-current="page"':''}>${tile(k)}<span>${l}</span></a>`).join('');moveInd()}const t=$('#roleTag');t.hidden=!S.role||S.role==='view';t.textContent=adm()?'Admin':(S.who&&S.who!=='Manager'?'Manager · '+S.who:'Manager');$('#pv').hidden=!S.pv}
 let indPos=null;
 function moveInd(){const nav=$('#nav'),ind=$('.ind',nav),a=$('a[aria-current]',nav);if(!ind)return;if(!a){ind.style.opacity=0;return}
  const to={left:a.offsetLeft+'px',top:a.offsetTop+'px',width:a.offsetWidth+'px',height:a.offsetHeight+'px'};
@@ -639,7 +659,7 @@ const sub2=e=>`${bullet(e.storeId)}${esc(sName(e.storeId))}${e.designation?' · 
 function dayCheck(d,m){const s=num(d.present)+num(d.absent)+num(d.wo);if(!s)return'';const n=daysIn(m);return s===n?`<span class="okc">Adds up to ${n} days</span>`:`<span class="bad">Present + absent + week-offs = ${s}; month has ${n}</span>`}
 function attCard(e,m,lk){
  const k=m+'_'+e.id,saved=S.entries[k],d=S.draft[k]||saved||{},st=S.draft[k]?['Unsaved','warn']:saved?['Saved','ok']:['Not entered',''];
- return `<article class="card att" data-k="${esc(k)}" data-emp="${esc(e.id)}"><div class="eh">${avatar(e)}<div class="who"><b>${esc(e.name)}</b><small>${sub2(e)}</small></div><span class="pill ${st[1]}">${st[0]}</span></div>
+ return `<article class="card att" data-k="${esc(k)}" data-emp="${esc(e.id)}"><div class="eh">${avatar(e)}<div class="who"><b>${esc(e.name)}</b><small>${sub2(e)}</small></div><span class="pill ${st[1]}">${st[0]}</span></div>${saved&&saved.by?`<small class="byl">Saved by ${esc(byName(saved.by))}${saved.updatedAt?' · '+esc(fmtTs(saved.updatedAt)):''}</small>`:''}
  <div class="fields">${F.filter(([f])=>can('f_'+f)).map(([f,l])=>`<label class="f"><span>${l}</span><input type="number" inputmode="decimal" min="0" step="${f==='advance'||f==='bills'?'1':'0.5'}" name="${f}" value="${esc(d[f]??'')}" ${lk?'disabled':''}></label>`).join('')}
  ${can('f_note')?`<label class="f"><span>Note (bills / advance)</span><input name="note" value="${esc(d.note||'')}" maxlength="200" ${lk?'disabled':''}></label>`:''}</div>
  <div class="foot"><small class="chk">${dayCheck(d,m)}</small>${lk?'':'<button class="btn sm" data-act="saveAtt">Save</button>'}</div></article>`}
@@ -657,7 +677,7 @@ function vAtt(){
 /* Staff */
 function staffCard(e){const dc=e.docs||{},has=k=>(dc[k]||[]).length>0,p=adm()?S.pay[e.id]:null;
  return `<article class="card staff" data-s="${esc([e.name,e.mobile,e.designation].join(' ').toLowerCase())}" data-act="openEmp" data-id="${esc(e.id)}" tabindex="0" role="button"><div class="eh">${avatar(e)}<div class="who"><b>${esc(e.name)}</b><small>${sub2(e)}</small></div>${p&&p.salary?`<span class="amt">${inr(p.salary)}</span>`:''}</div>
- <dl class="kv"><div><dt>Mobile</dt><dd>${esc(e.mobile||'—')}</dd></div><div><dt>${e.status==='left'?'Left on':'Joined'}</dt><dd>${esc(fmtD(e.status==='left'?e.leftOn:e.doj)||'—')}</dd></div></dl>
+ <dl class="kv"><div><dt>Mobile</dt><dd>${esc(e.mobile||'—')}</dd></div><div><dt>${e.status==='left'?'Left on':'Joined'}</dt><dd>${esc(fmtD(e.status==='left'?e.leftOn:e.doj)||'—')}</dd></div></dl>${e.by&&e.by!=='import'?`<small class="byl">${e.createdAt&&e.updatedAt&&e.updatedAt-e.createdAt>60000?'Updated':'Added'} by ${esc(byName(e.by))}</small>`:''}
  <div class="docs">${[['photo','Photo'],['aadhaar','Aadhaar'],['passbook','Passbook']].map(([k,l])=>`<span class="pill ${has(k)?'ok':''}">${has(k)?'✓ ':'No '}${l}</span>`).join('')}</div></article>`}
 function vStaff(){
  const q=S.q.toLowerCase(),list=S.emps.filter(inStore).filter(e=>S.showLeft?e.status==='left':e.status!=='left').sort(byStore);
@@ -713,7 +733,21 @@ function vInc(){
  ${hm.length?`<details><summary>Incentives from your Excel (${mLabel(hm[0])} – ${mLabel(hm[hm.length-1])}, all paid)</summary><div class="tw"><table><thead><tr><th>Month</th>${hn.map(n=>`<th class="r">${esc(n)}</th>`).join('')}</tr></thead><tbody>${hm.map(x=>`<tr><td>${mLabel(x)}</td>${hn.map(n=>{const h=hist.find(y=>y.m===x&&y.name===n);return`<td class="r">${h?inr(h.amt):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></details>`:''}</section>`}
 
 /* Setup (admin) */
-function vSetup(){
+const byName=x=>x==='admin'?'Admin':x==='import'?'Excel import':x==='manager'?'Manager':String(x||'');
+async function addMgr(f){const fd=new FormData(f),n=String(fd.get('n')).trim(),p1=String(fd.get('p1')).trim();
+ if(!/^\d{4,8}$/.test(p1)){toast('PIN must be 4 to 8 digits',true);return}if(p1!==String(fd.get('p2')).trim()){toast('The two PINs don’t match',true);return}
+ const b=f.querySelector('[type=submit]');b.disabled=true;try{const j=await api({action:'staffAdd',name:n,newPin:p1});S.staffList=j.staff;f.reset();render();toast(n+' added — they sign in with their own PIN')}catch(e){toast(e.message,true)}finally{b.disabled=false}}
+async function newMgrPin(f){const fd=new FormData(f),p1=String(fd.get('p1')).trim();
+ if(!/^\d{4,8}$/.test(p1)){toast('PIN must be 4 to 8 digits',true);return}if(p1!==String(fd.get('p2')).trim()){toast('The two PINs don’t match',true);return}
+ try{const j=await api({action:'staffPin',id:f.dataset.id,newPin:p1});S.staffList=j.staff;closeModal();render();toast('New PIN saved')}catch(e){toast(e.message,true)}}
+async function loadStaff(){S.staffList=null;try{S.staffList=(await api({action:'staffAll'})).staff||[]}catch(e){S.staffList=[];toast(/Unknown action/.test(e.message)?'Update the Google Script to v1.7.0 to add managers':e.message,true)}schedule()}
+function mgrPanel(){const l=S.staffList;return `<div class="panel" id="mgrpanel"><h2>Managers &amp; auto-lock</h2><p class="mute" style="margin:6px 0 14px">Each manager signs in with their own name and PIN, like in Vendor Payments. Entries show who saved them.</p>
+ <div class="mlist">${l==null?'<p class="mute">Loading managers…</p>':l.length?l.map(x=>`<div class="mrow"><span class="av">${esc(initials(x.name))}</span><div class="who"><b>${esc(x.name)}</b><small>${x.lastIn?'Last signed in '+esc(fmtTs(x.lastIn)):'Not signed in yet'}</small></div><button class="btn sm ghost" data-act="mgrPin" data-id="${esc(x.id)}" data-n="${esc(x.name)}">New PIN</button><button class="btn sm ghost danger" data-act="mgrDel" data-id="${esc(x.id)}">Remove</button></div>`).join(''):'<p class="mute">No managers added yet. Until you add one, the shared manager PIN still works.</p>'}</div>
+ <form id="mgrf" class="fields mform" autocomplete="off"><label class="f"><span>Manager name</span><input name="n" maxlength="30" placeholder="e.g. Ravi" required></label><label class="f"><span>PIN (4–8 digits)</span><input name="p1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" required></label><label class="f"><span>PIN again</span><input name="p2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" required></label><div class="f" style="align-content:end"><button class="btn" type="submit">+ Add manager</button></div></form>
+ <div class="optrow" style="margin:18px 0 4px"><label class="f"><span>Auto-lock when not used for</span><select id="autolock">${[[1,'1 minute'],[2,'2 minutes'],[5,'5 minutes'],[15,'15 minutes'],[30,'30 minutes'],[0,'Never']].map(([v,t])=>`<option value="${v}" ${autoMin()===v?'selected':''}>${t}</option>`).join('')}</select><small style="font-weight:500">Managers are signed out and must enter their PIN again. They also sign in each time the app is opened.</small></label></div>
+ <label class="sw"><span>Email a code for each manager sign-in<small>After their PIN, a 6-digit code goes to the owner’s Gmail and they ask you for it. Needs the email permission in the Apps Script.</small></span><input type="checkbox" id="mgrotp" ${S.cfg.managerOtp?'checked':''}></label>
+ <label class="sw"><span>Lock Admin too on this phone<small>When off, this phone stays signed in as Admin.</small></span><input type="checkbox" id="lockadm" ${lsGet('lnsb_lockadmin')==='1'?'checked':''}></label></div>`}
+function vSetup(){if(S.staffList===undefined&&!S.pv)loadStaff();
  const ms=[];for(let i=0;i<6;i++)ms.push(addM(curM,-i));
  const P=k=>S.cfg.perms&&k in S.cfg.perms?!!S.cfg.perms[k]:!!DPERM[k];
  return `<section><div class="ttl" style="margin-bottom:24px"><h1>Setup</h1><button class="btn ghost" data-act="pvOn">Preview as manager</button></div>
@@ -728,9 +762,10 @@ function vSetup(){
  <label class="f wide"><span>Incentive quarters start in</span><select id="sCyc">${[1,2,3].map(v=>{const q=[0,3,6,9].map(d=>MON[(v-1+d)%12]).join(', ');return`<option value="${v}" ${((+S.set.cycleStart||11)-1)%3===v-1?'selected':''}>${q} (paid in the 4th month)</option>`}).join('')}</select></label></div>
  <div class="ttl" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="saveRules">Save rules</button></div></div>
  <div class="panel"><h2>Lock months</h2><p class="mute" style="margin:6px 0 14px">A locked month can’t be changed by the manager.</p><div class="locks">${ms.map(x=>`<button class="chip" data-act="lock" data-m="${x}" aria-pressed="${!!S.locks[x]}">${S.locks[x]?'Locked · ':''}${mLabel(x)}</button>`).join('')}</div></div>
+ ${S.pv?'':mgrPanel()}
  <div class="panel"><h2>App version</h2><p style="margin-top:8px">App <b>v${APP_VERSION}</b> · Google Script <b>${S.sv?'v'+esc(S.sv):'older than v1.5.0'}</b>${S.sv&&S.sv.split('.').slice(0,2).join('.')===APP_VERSION.split('.').slice(0,2).join('.')?'':' <span class="pill warn">Script needs updating</span>'}</p><p class="mute" style="margin-top:4px">${esc(location.origin+location.pathname)}</p></div>
  <div class="panel"><h2>Sharing, PINs and backup</h2><p style="margin:8px 0 14px">Send your manager the app link <b>${esc(location.origin+location.pathname)}</b> and the <b>manager PIN</b>. On their phone they open the link and tap <b>Add to Home screen</b>. Salaries, payments and incentives never leave the Google Sheet for the manager PIN.</p>
- <div class="fields"><label class="f"><span>New manager PIN (6–12 digits)</span><input id="pinM" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label><label class="f"><span>New admin PIN (6–12 digits)</span><input id="pinA" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>
+ <div class="fields"><label class="f"><span>Shared manager PIN (used only until you add managers)</span><input id="pinM" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label><label class="f"><span>New admin PIN (6–12 digits)</span><input id="pinA" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>
  <div><button class="btn ghost sm" data-act="pinSave" data-w="MANAGER">Change manager PIN</button></div><div><button class="btn ghost sm" data-act="pinSave" data-w="ADMIN">Change admin PIN</button></div></div>
  <div class="pdocs" style="margin-top:18px"><button class="btn ghost" data-act="backup">Download backup</button><label class="btn ghost">Restore from backup<input type="file" id="restoreF" accept="application/json,.json" hidden></label><span class="mute" style="font-size:14px">All data also lives in your Google Sheet.</span></div></div></div></section>`}
 const storeRow=(s,i)=>`<div class="srow" data-id="${esc(s.id||'')}"><span class="bul" style="--c:${esc(s.color||PAL[i%PAL.length])}"></span><input class="sn" value="${esc(s.name||'')}" placeholder="Store name" aria-label="Store name"><input class="sr" type="number" min="0" value="${esc(S.set.rent?.[s.id]??'')}" placeholder="Rent ₹" aria-label="Rent"></div>`;
@@ -839,7 +874,11 @@ document.addEventListener('click',ev=>{
   case'rmDoc':{const k=a.dataset.kind;ED.docs[k].splice(+a.dataset.i,1);refreshSlot(k);break}
   case'viewDoc':{const d=ED.docs[a.dataset.kind]?.[+a.dataset.i];if(d)getFile(d.id).then(showLb,()=>toast('Could not open the document',true));break}
   case'openDoc':{const w=window.open('','_blank');getFile(a.dataset.id).then(u=>{if(w)w.location.href=u;else showLb(u)},()=>{w&&w.close();toast('Could not open the document',true)});break}
-  case'signout':signOut();break;
+  case'signout':signOut(S.role==='manager'?'Locked':'');break;
+  case'otpBack':otpMode(false);$('#lerr').textContent='';$('#lf [name=otp]').value='';break;
+  case'otpResend':{$('#lf [name=otp]').value='';login($('#lf'));break}
+  case'mgrPin':modal(`<form id="npf" class="sheet small" data-id="${esc(a.dataset.id)}" autocomplete="off">${mh('New PIN for '+esc(a.dataset.n||''))}<div class="fields"><label class="f"><span>New PIN (4–8 digits)</span><input name="p1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" required></label><label class="f"><span>PIN again</span><input name="p2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" required></label></div><p class="mute" style="margin-top:10px;font-size:14px">They are signed out on every phone and use the new PIN next time.</p>${mf('Save PIN')}</form>`);break;
+  case'mgrDel':if(armed(a,'Tap again to remove')){api({action:'staffRemove',id:a.dataset.id}).then(j=>{S.staffList=j.staff;render();toast('Manager removed — their saved entries keep their name')},e=>toast(e.message,true))}break;
   case'forgot':forgotView(1);break;
   case'forgotSend':forgotSend(a);break;
   case'toLogin':loginView();break;
@@ -878,23 +917,28 @@ document.addEventListener('input',ev=>{const t=ev.target;
  const c=t.closest('.att');if(!c)return;const k=c.dataset.k,d={};$$('input',c).forEach(i=>d[i.name]=i.value);S.draft[k]=d;const p=$('.pill',c);p.textContent='Unsaved';p.className='pill warn';$('.chk',c).innerHTML=dayCheck(d,k.slice(0,7))});
 document.addEventListener('change',ev=>{const t=ev.target;if(t.matches('input[type=file][data-kind]'))upload(t);
  else if(t.id==='restoreF')restoreFile(t);
+ else if(t.id==='lwho')onWho();
+ else if(t.id==='autolock'&&adm()){S.cfg={...S.cfg,autoLockMin:+t.value};S.db.doc('p/config').set({...S.cfg}).then(()=>toast(+t.value?`Auto-lock after ${t.value} min idle`:'Auto-lock off'),()=>toast('Could not save',true))}
+ else if(t.id==='mgrotp'&&adm()){S.cfg={...S.cfg,managerOtp:t.checked};S.db.doc('p/config').set({...S.cfg}).then(()=>toast(t.checked?'Managers now need an emailed code to sign in':'Emailed code turned off'),()=>{toast('Could not save',true);t.checked=!t.checked})}
+ else if(t.id==='lockadm'){lsSet('lnsb_lockadmin',t.checked?'1':null);toast(t.checked?'Admin also locks on this phone':'Admin stays signed in on this phone')}
  else if(t.matches('input[data-perm]')&&adm()){const perms={...DPERM,...(S.cfg.perms||{}),[t.dataset.perm]:t.checked};S.cfg={...S.cfg,perms};S.db.doc('p/config').set({...S.cfg}).then(()=>toast('Manager access updated'),()=>{toast('Could not save',true);t.checked=!t.checked})}});
-document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;if(f.id==='lf')login(f);else if(f.id==='rf')resetPin(f);else if(f.id==='sf')setupPins(f);else if(f.id==='ef')saveEmp(f);else if(f.id==='pf')savePay(f);else if(f.id==='cf')saveCyc(f)});
+document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;if(f.id==='lf')login(f);else if(f.id==='mgrf')addMgr(f);else if(f.id==='npf')newMgrPin(f);else if(f.id==='rf')resetPin(f);else if(f.id==='sf')setupPins(f);else if(f.id==='ef')saveEmp(f);else if(f.id==='pf')savePay(f);else if(f.id==='cf')saveCyc(f)});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},0));
 window.addEventListener('hashchange',route);
 document.addEventListener('pointermove',ev=>{const c=ev.target.closest&&ev.target.closest('.card,.kpi,.cyc,.hbig');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px')},{passive:true});
 
 /* ---------- start ---------- */
 /* ---------- Google Sheet connection ---------- */
-const APP_VERSION='1.6.0';
+const APP_VERSION='1.7.0';
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbx5uXZdC3Vi1c70TNhgM2BhHZKtWsPMtT6s_zPt4tV44KoEiSs6cbG-YlnaXj_zqkDD/exec';   // Apps Script web app URL (ends in /exec). Left blank: the app asks for it once.
 const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
 const apiUrl=()=>SCRIPT_URL||lsGet('lnsb_url')||'';
-const SES={pin:lsGet('lnsb_pin')||''};
+const ssGet=k=>{try{return sessionStorage.getItem(k)}catch{return null}},ssSet=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch{}};
+const SES={pin:lsGet('lnsb_pin')||'',tok:ssGet('lnsb_tok')||''};
 async function api(body){
- const r=await fetch(apiUrl(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pin:SES.pin}),redirect:'follow'});
+ const r=await fetch(apiUrl(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin:SES.pin,tok:SES.tok||undefined,...body}),redirect:'follow'});
  let j;try{j=await r.json()}catch{throw Object.assign(new Error('The Google Script did not answer properly'),{code:'net'})}
- if(!j.ok)throw Object.assign(new Error(j.error||'Error'),{code:j.code||'error'});return j}
+ if(!j.ok)throw Object.assign(new Error(j.error||(j.code==='otp'?'':'Error')),{code:j.code||'error',body:j});return j}
 const DB={docs:{},ver:0,loaded:false,subs:new Set(),wseq:0,busy:false};
 const notify=()=>DB.subs.forEach(f=>{try{f()}catch(e){console.error(e)}});
 function applyRes(j){if(j.scriptVersion)S.sv=j.scriptVersion;if(j.docs)DB.docs=j.docs;DB.ver=j.ver;DB.loaded=true;S.lastSync=Date.now();S.offline=false;notify();syncTag()}
@@ -910,7 +954,7 @@ function makeDb(){
   onSnapshot:n=>sub(()=>n(snapDoc(p))),collection:c=>collRef(p+'/'+c)});
  const collRef=c=>({path:c,doc:id=>docRef(c+'/'+(id||newId())),onSnapshot:n=>sub(()=>{const docs=coll(c);n({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}})})});
  return{doc:docRef,collection:collRef}}
-async function pull(){if(DB.busy||!SES.pin)return;DB.busy=true;const seq=DB.wseq;
+async function pull(){if(DB.busy||(!SES.pin&&!SES.tok))return;DB.busy=true;const seq=DB.wseq;
  try{const j=await api({action:'pull',since:DB.loaded?DB.ver:0});if(seq!==DB.wseq)return;if(j.same){S.lastSync=Date.now();S.offline=false;syncTag()}else applyRes(j)}
  catch(e){if(e.code==='pin')signOut('Your PIN was changed. Enter the new one.');else{S.offline=true;syncTag()}}finally{DB.busy=false}}
 function syncTag(){const t=$('#sync');if(!t)return;t.hidden=!S.role;t.className='sync'+(S.offline?' off':'');t.textContent=S.offline?'Offline – will retry':S.lastSync?'Synced '+new Date(S.lastSync).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}
@@ -920,7 +964,7 @@ function hydrate(){$$('img[data-doc]:not([src])').forEach(img=>getFile(img.datas
 const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
 async function upFile(b,kind,name){const j=await api({action:'upload',kind,name,type:b.type||'application/octet-stream',data:await toB64(b)});return{id:j.id,contentType:j.contentType}}
 async function mkThumb(b){try{const bm=await createImageBitmap(b),z=120,k=z/Math.min(bm.width,bm.height),c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(bm,(z-bm.width*k)/2,(z-bm.height*k)/2,bm.width*k,bm.height*k);return c.toDataURL('image/jpeg',.72)}catch{return undefined}}
-function signOut(msg){SES.pin='';lsSet('lnsb_pin',null);location.hash='';sessionStorage.setItem('lnsb_msg',msg||'');location.reload()}
+function signOut(msg){if(SES.tok)api({action:'logout'}).catch(()=>{});SES.pin='';SES.tok='';lsSet('lnsb_pin',null);ssSet('lnsb_tok',null);location.hash='';ssSet('lnsb_msg',msg||'');location.reload()}
 async function changePin(w){const el=w==='ADMIN'?$('#pinA'):$('#pinM'),v=el.value.trim();if(!/^\d{6,12}$/.test(v)){toast('Use 6 to 12 digits',true);return}
  try{await api({action:'setPin',which:w,newPin:v});el.value='';if(w==='ADMIN'){SES.pin=v;if(lsGet('lnsb_pin'))lsSet('lnsb_pin',v)}toast(w==='ADMIN'?'Admin PIN changed':'Manager PIN changed — tell your manager the new one')}catch(e){toast(e.message,true)}}
 function backup(){const blob=new Blob([JSON.stringify({app:'ln-salary-book',exportedAt:new Date().toISOString(),docs:DB.docs},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='salary-book-backup-'+todayISO+'.json';document.body.append(a);a.click();a.remove()}
@@ -960,19 +1004,48 @@ async function resetPin(f){const fd=new FormData(f),c=String(fd.get('code')).tri
  catch(e){f.querySelector('[type=submit]').disabled=false;err.textContent=e.message}}
 function loginView(msg){
  const needUrl=!apiUrl();
- $('#main').innerHTML=`<form class="login" id="lf"><h1>${needUrl?'Connect your Google Sheet':'Enter your PIN'}</h1>
- ${needUrl?`<p class="mute">Paste the Apps Script web app URL (it starts with https://script.google.com/macros/s/ and ends with /exec).</p><label class="f"><span>Web app URL</span><input name="url" type="url" required></label>`:'<p class="mute">Admin and manager each have their own PIN.</p>'}
- <label class="f"><span>PIN</span><input class="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" required></label>
- <label class="chk"><input type="checkbox" name="keep" checked> Keep me signed in on this phone</label>
- <p class="err" id="lerr">${esc(msg||'')}</p><button class="btn big" type="submit">Open Salary Book</button>${needUrl?'':'<button type="button" class="lnk" data-act="forgot" style="justify-self:center">Forgot admin PIN?</button>'}<p class="vers">Salary Book v${APP_VERSION}</p></form>`;
- setTimeout(()=>$('#lf [name=pin]')?.focus(),50)}
+ if(needUrl){$('#main').innerHTML=`<form class="login" id="lf"><h1>Connect your Google Sheet</h1><p class="mute">Paste the Apps Script web app URL (it starts with https://script.google.com/macros/s/ and ends with /exec).</p><label class="f"><span>Web app URL</span><input name="url" type="url" required></label>
+ <label class="f"><span>Admin PIN</span><input class="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" required></label><label class="chk"><input type="checkbox" name="keep" checked> Keep me signed in on this phone</label><p class="err" id="lerr">${esc(msg||'')}</p><button class="btn big" type="submit">Open Salary Book</button><p class="vers">Salary Book v${APP_VERSION}</p></form>`;return}
+ $('#main').innerHTML=`<form class="login" id="lf" autocomplete="off"><div class="lhd"><span class="lic">${tile('staff')}</span><div><h1>Who’s using the app?</h1><p class="mute">Sign in with your own PIN</p></div></div>
+ <label class="f"><span>Your name</span><select name="who" id="lwho"><option value="">Loading names…</option></select></label>
+ <label class="f"><span>PIN</span><input class="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="12" required></label>
+ <label class="chk" id="lkeep"><input type="checkbox" name="keep" checked> Keep me signed in on this phone</label>
+ <div id="lotp" hidden><p class="otpnote" id="lotpn"></p><label class="f"><span>6-digit code</span><input class="pin" name="otp" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6"></label><div class="otpa"><button type="button" class="lnk" data-act="otpBack">← Change name or PIN</button><button type="button" class="lnk" data-act="otpResend">Send a new code</button></div></div>
+ <p class="err" id="lerr">${esc(msg||'')}</p><button class="btn big" type="submit" id="lgo">Sign in</button><button type="button" class="lnk" data-act="forgot" style="justify-self:center">Forgot admin PIN?</button><p class="vers">Salary Book v${APP_VERSION}</p></form>`;
+ loadWho()}
+async function loadWho(){const sel=$('#lwho');if(!sel)return;let l={staff:[],legacy:true};try{l=await api({action:'staffList'})}catch(e){if(e.code==='setup'){setupView();return}}
+ if(!$('#lwho'))return;const last=lsGet('lnsb_last')||'';
+ sel.innerHTML=`<option value="">Select your name…</option>`+(l.staff||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')+(l.legacy?'<option value="mgr">Manager (shared PIN)</option>':'')+'<option value="admin">Admin (owner)</option>';
+ if([...sel.options].some(o=>o.value===last))sel.value=last;onWho();setTimeout(()=>(sel.value?$('#lf [name=pin]'):sel).focus(),60)}
+function onWho(){const v=$('#lwho')?.value||'';const k=$('#lkeep');if(k)k.hidden=!(v==='admin'||v==='mgr')}
+const otpMode=(on,note)=>{const b=$('#lotp');if(!b)return;b.hidden=!on;$('#lf [name=pin]').disabled=on;$('#lwho').disabled=on;if(note!=null)$('#lotpn').textContent=note;$('#lgo').textContent=on?'Verify code':'Sign in';if(on)setTimeout(()=>$('#lf [name=otp]')?.focus(),60)};
+let pinTries=0,pinWait=0;
 async function login(f){const fd=new FormData(f),err=$('#lerr'),btn=f.querySelector('[type=submit]');
  if(fd.has('url')){const u=String(fd.get('url')).trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){err.textContent='That doesn’t look like an Apps Script web app URL.';return}lsSet('lnsb_url',u)}
- SES.pin=String(fd.get('pin')||'').trim();btn.disabled=true;err.textContent='';
- try{const j=await api({action:'pull'});if(fd.get('keep'))lsSet('lnsb_pin',SES.pin);start(j)}
- catch(e){btn.disabled=false;SES.pin='';if(e.code==='setup'){setupView();return}if(fd.has('url')&&e.code!=='pin'&&e.code!=='setup')lsSet('lnsb_url',null);err.textContent=e.code==='net'||e instanceof TypeError?'Could not reach the Google Script. Check the URL and that it is deployed for “Anyone”.':e.message}}
+ const who=$('#lwho')?.value??'admin',pin=String($('#lf [name=pin]').value||'').trim(),otp=String(fd.get('otp')||'').trim();
+ if(!who){err.textContent='Select your name.';return}
+ if(Date.now()<pinWait){err.textContent=`Too many wrong tries. Wait ${Math.ceil((pinWait-Date.now())/1000)}s.`;return}
+ btn.disabled=true;err.textContent='';
+ try{
+  if(who==='admin'||who==='mgr'){SES.pin=pin;SES.tok='';const j=await api({action:'pull'});if(fd.get('keep'))lsSet('lnsb_pin',pin);lsSet('lnsb_last',who);pinTries=0;start(j);if(j.role==='manager')welcome(j.who)}
+  else{const j=await api({action:'login',sid:who,pin,otp:otp||undefined});SES.tok=j.tok;SES.pin='';ssSet('lnsb_tok',j.tok);lsSet('lnsb_last',who);pinTries=0;start(j);welcome(j.who)}
+ }catch(e){btn.disabled=false;SES.pin='';
+  if(e.code==='setup'){setupView();return}
+  if(e.code==='otp'){otpMode(true,e.body?.to?`${e.body.name||'You'}: a 6-digit code was emailed to the owner (${e.body.to}). Ask them for it.`:null);if(e.body?.error||otp)err.textContent=e.body?.error||'';return}
+  if(fd.has('url')&&e.code!=='pin'&&e.code!=='badpin')lsSet('lnsb_url',null);
+  if(e.code==='pin'||e.code==='badpin'){pinTries++;$('#lf [name=pin]').value='';if(pinTries>=5){pinWait=Date.now()+30000;pinTries=0}}
+  err.textContent=e.code==='net'||e instanceof TypeError?'Could not reach the Google Script. Check the internet connection.':e.message}}
+function welcome(name){if(!name||name==='Admin')return;const h=new Date().getHours(),g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+ const el=document.createElement('div');el.className='wl';el.setAttribute('role','status');el.innerHTML=`<div class="wlc"><span class="wla">${esc(initials(name))}</span><div><b>${g}, ${esc(name)}</b><span>Signed in · locks after ${autoMin()?autoMin()+' min idle':'you tap Lock'}</span></div></div>`;
+ document.body.append(el);el.addEventListener('click',()=>el.remove());setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),500)},2800)}
+const autoMin=()=>{const v=S.cfg.autoLockMin;return v==null?5:num(v)};
+let lastAct=Date.now();
+function lockDue(){if(!S.role)return false;const m=autoMin();if(!m)return false;if(S.role==='admin'&&lsGet('lnsb_lockadmin')!=='1')return false;return Date.now()-lastAct>m*60000}
+function setupAutoLock(){const t=()=>{lastAct=Date.now()};['pointerdown','keydown','touchstart','scroll'].forEach(ev=>document.addEventListener(ev,t,{passive:true,capture:true}));
+ setInterval(()=>{if(lockDue())signOut('Locked after being idle')},15000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&lockDue())signOut('Locked after being idle')})}
 function start(j){
- S.role=j.role;S.uid=j.role;S.db=makeDb();$('#outBtn').hidden=false;
+ S.role=j.role;S.who=j.who||(j.role==='admin'?'Admin':'Manager');S.uid=S.who;S.db=makeDb();$('#outBtn').hidden=false;setupAutoLock();
  const L=(ref,key,fn)=>{ref.onSnapshot(s=>{fn(s);S.loaded[key]=true;schedule()})};
  const docs=s=>s.docs.map(d=>({...d.data(),id:d.id}));
  const map=s=>{const o={};s.docs.forEach(d=>{o[d.id]=d.data()});return o};
@@ -994,11 +1067,11 @@ function start(j){
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
  window.addEventListener('online',pull)}
 async function init(){
- const msg=sessionStorage.getItem('lnsb_msg');sessionStorage.removeItem('lnsb_msg');
+ const msg=ssGet('lnsb_msg');ssSet('lnsb_msg',null);
  if(!apiUrl()){loginView(msg);return}
- if(!SES.pin){try{if((await api({action:'status'})).needsSetup){setupView();return}}catch{}loginView(msg);return}
+ if(!SES.pin&&!SES.tok){try{if((await api({action:'status'})).needsSetup){setupView();return}}catch{}loginView(msg);return}
  $('#main').innerHTML=SKEL;
- try{start(await api({action:'pull'}))}catch(e){if(e.code==='pin'||e.code==='setup'){SES.pin='';lsSet('lnsb_pin',null);loginView(e.message)}else $('#main').innerHTML=empty('Can’t reach the Google Sheet','Check your internet connection. The app will try again.','<button class="btn" data-act="retry">Try again</button>')}}
+ try{start(await api({action:'pull'}))}catch(e){if(e.code==='pin'||e.code==='setup'){SES.pin='';SES.tok='';lsSet('lnsb_pin',null);ssSet('lnsb_tok',null);loginView(e.message)}else $('#main').innerHTML=empty('Can’t reach the Google Sheet','Check your internet connection. The app will try again.','<button class="btn" data-act="retry">Try again</button>')}}
 init();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
