@@ -357,3 +357,7 @@ function resetAdmin_(req) {
   cache.remove('resetCode'); cache.remove('fails');
   return { ok: true };
 }
+
+// Run this once from the editor (select "authorize" > Run) to give the script
+// permission to email reset codes. It sends nothing.
+function authorize() { return [owner_(), MailApp.getRemainingDailyQuota()]; }
