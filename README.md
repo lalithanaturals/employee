@@ -72,6 +72,7 @@ The app shows its version on the sign-in screen and in **Setup → App version**
 | Version | Date | Changes |
 |---|---|---|
 | 1.7.0 | 13 Dec 2026 | Manager lock like Vendor Payments: each manager has their own name and PIN, “Who’s using the app?” sign-in, 5 wrong tries pause, optional emailed code, auto-lock after idle time, welcome card, “Saved by” names |
+| 1.8.0 | 13 Dec 2026 | New “CRED NeoPOP” themes on the Design page (lime, purple, orange): pure black, white 3D press buttons, coloured card edges, Bodoni amounts |
 | 1.6.0 | 13 Dec 2026 | Design page: 28 themes (Salary Book, Vendor Payments, My House), sharp or rounded corners, 6 fonts, light/dark/auto, animation level; sharp edges by default; smoother page transitions, scroll reveal, loading shimmer |
 | 1.5.1 | 13 Dec 2026 | Clear message when Google hasn’t yet allowed reset emails |
 | 1.5.0 | 13 Dec 2026 | Forgot-PIN email reset; app and script versions shown in the app |
