@@ -713,7 +713,7 @@ function cycleData(c){const ms=[c,addM(c,1),addM(c,2)];const emps=S.emps.filter(
 /* ---------- rendering ---------- */
 let rq=0,pend=false;
 function schedule(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})}
-const busy=()=>{const a=document.activeElement;return a&&$('#main').contains(a)&&a.matches('input,select,textarea')};
+const busy=()=>{const a=document.activeElement;return a&&$('#main').contains(a)&&a.matches('input,select,textarea')&&!a.closest('.login')};
 function renderNav(){const vs=S.role&&S.role!=='view'?views():[];const nav=$('#nav'),sig=vs.map(v=>v[0]).join();if(nav.dataset.sig!==sig){nav.dataset.sig=sig;indPos=null;nav.innerHTML='<span class="ind"></span>'+vs.map(([k,l])=>`<a href="#${k}" ${S.view===k?'aria-current="page"':''}>${tile(k)}<span>${l}</span></a>`).join('');moveInd()}else{const cur=$(`a[href="#${S.view}"]`,nav);if(cur&&!cur.hasAttribute('aria-current')){$$('a[aria-current]',nav).forEach(x=>x.removeAttribute('aria-current'));cur.setAttribute('aria-current','page');moveInd(cur)}}const t=$('#roleTag');t.hidden=!S.role||S.role==='view';t.textContent=adm()?'Admin':(S.who&&S.who!=='Manager'?'Manager · '+S.who:'Manager');$('#pv').hidden=!S.pv}
 var indPos=null;
 function moveInd(a){const nav=$('#nav'),ind=$('.ind',nav);a=a||$('a[aria-current]',nav);if(!ind)return;if(!a){ind.style.opacity=0;return}
@@ -867,7 +867,7 @@ function vSetup(){if(S.staffList===undefined&&!S.pv)loadStaff();
  ${S.pv?'':mgrPanel()}
  <div class="panel"><h2>App version</h2><p style="margin-top:8px">App <b>v${APP_VERSION}</b> · Google Script <b>${S.sv?'v'+esc(S.sv):'older than v1.5.0'}</b>${S.sv&&vNum(S.sv)>=vNum(NEED_SCRIPT)?'':' <span class="pill warn">Script needs updating</span>'}</p><p class="mute" style="margin-top:4px">${esc(location.origin+location.pathname)}</p></div>
  <div class="panel"><h2>Sharing, PINs and backup</h2><p style="margin:8px 0 14px">Send your manager the app link <b>${esc(location.origin+location.pathname)}</b> and the <b>manager PIN</b>. On their phone they open the link and tap <b>Add to Home screen</b>. Salaries, payments and incentives never leave the Google Sheet for the manager PIN.</p>
- <div class="fields"><label class="f"><span>Shared manager PIN (used only until you add managers)</span><input id="pinM" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label><label class="f"><span>New admin PIN (6–12 digits)</span><input id="pinA" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>
+ <div class="fields"><label class="f"><span>Shared manager PIN (used only until you add managers)</span><input id="pinM" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label><label class="f"><span>New admin PIN (4–12 digits)</span><input id="pinA" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>
  <div><button class="btn ghost sm" data-act="pinSave" data-w="MANAGER">Change manager PIN</button></div><div><button class="btn ghost sm" data-act="pinSave" data-w="ADMIN">Change admin PIN</button></div></div>
  <div class="pdocs" style="margin-top:18px"><button class="btn ghost" data-act="backup">Download backup</button><label class="btn ghost">Restore from backup<input type="file" id="restoreF" accept="application/json,.json" hidden></label><span class="mute" style="font-size:14px">All data also lives in your Google Sheet.</span></div></div></div></section>`}
 const storeRow=(s,i)=>`<div class="srow" data-id="${esc(s.id||'')}"><span class="bul" style="--c:${esc(s.color||PAL[i%PAL.length])}"></span><input class="sn" value="${esc(s.name||'')}" placeholder="Store name" aria-label="Store name"><input class="sr" type="number" min="0" value="${esc(S.set.rent?.[s.id]??'')}" placeholder="Rent ₹" aria-label="Rent"></div>`;
@@ -1032,7 +1032,7 @@ document.addEventListener('pointermove',ev=>{const c=ev.target.closest&&ev.targe
 
 /* ---------- start ---------- */
 /* ---------- Google Sheet connection ---------- */
-const APP_VERSION='1.9.1',NEED_SCRIPT='1.7.0',vNum=v=>String(v).split('.').reduce((a,x)=>a*1000+(+x||0),0);
+const APP_VERSION='1.9.2',NEED_SCRIPT='1.7.0',vNum=v=>String(v).split('.').reduce((a,x)=>a*1000+(+x||0),0);
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbx5uXZdC3Vi1c70TNhgM2BhHZKtWsPMtT6s_zPt4tV44KoEiSs6cbG-YlnaXj_zqkDD/exec';   // Apps Script web app URL (ends in /exec). Left blank: the app asks for it once.
 const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
 const apiUrl=()=>SCRIPT_URL||lsGet('lnsb_url')||'';
@@ -1068,20 +1068,20 @@ const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res
 async function upFile(b,kind,name){const j=await api({action:'upload',kind,name,type:b.type||'application/octet-stream',data:await toB64(b)});return{id:j.id,contentType:j.contentType}}
 async function mkThumb(b){try{const bm=await createImageBitmap(b),z=120,k=z/Math.min(bm.width,bm.height),c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(bm,(z-bm.width*k)/2,(z-bm.height*k)/2,bm.width*k,bm.height*k);return c.toDataURL('image/jpeg',.72)}catch{return undefined}}
 function signOut(msg){if(SES.tok)api({action:'logout'}).catch(()=>{});SES.pin='';SES.tok='';lsSet('lnsb_pin',null);ssSet('lnsb_tok',null);location.hash='';ssSet('lnsb_msg',msg||'');location.reload()}
-async function changePin(w){const el=w==='ADMIN'?$('#pinA'):$('#pinM'),v=el.value.trim();if(!/^\d{6,12}$/.test(v)){toast('Use 6 to 12 digits',true);return}
+async function changePin(w){const el=w==='ADMIN'?$('#pinA'):$('#pinM'),v=el.value.trim();if(!/^\d{4,12}$/.test(v)){toast('Use 4 to 12 digits',true);return}
  try{await api({action:'setPin',which:w,newPin:v});el.value='';if(w==='ADMIN'){SES.pin=v;if(lsGet('lnsb_pin'))lsSet('lnsb_pin',v)}toast(w==='ADMIN'?'Admin PIN changed':'Manager PIN changed — tell your manager the new one')}catch(e){toast(e.message,true)}}
 function backup(){const blob=new Blob([JSON.stringify({app:'ln-salary-book',exportedAt:new Date().toISOString(),docs:DB.docs},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='salary-book-backup-'+todayISO+'.json';document.body.append(a);a.click();a.remove()}
 async function restoreFile(inp){const f=inp.files[0];inp.value='';if(!f)return;let d;try{d=JSON.parse(await f.text());d=d.docs||d}catch{toast('That is not a Salary Book backup',true);return}
  const n=Object.keys(d).length,emps=Object.keys(d).filter(k=>k.startsWith('employees/')).length;if(!n){toast('That backup is empty',true);return}S.restore=d;
  modal(`<div class="sheet small">${mh('Restore backup?')}<p>${n} records, ${emps} employees. Everything now in the Google Sheet will be replaced, on every phone.</p><div class="mf"><span class="sp"></span><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="doRestore">Replace everything</button></div></div>`)}
 function setupView(msg){
- $('#main').innerHTML=`<form class="login" id="sf"><h1>Choose your PINs</h1><p class="mute">One-time setup. The admin PIN opens everything; the manager PIN opens only what you allow in Setup. Use 6–12 digits, and keep them different.</p>
+ $('#main').innerHTML=`<form class="login" id="sf"><h1>Choose your PINs</h1><p class="mute">One-time setup. The admin PIN opens everything; the manager PIN opens only what you allow in Setup. Use 4–12 digits, and keep them different.</p>
  <label class="f"><span>Admin PIN (yours)</span><input class="pin" name="a" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" required></label>
  <label class="f"><span>Admin PIN again</span><input class="pin" name="a2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" required></label>
  <label class="f"><span>Manager PIN</span><input class="pin" name="m" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" required></label>
  <p class="err" id="serr">${esc(msg||'')}</p><button class="btn big" type="submit">Save PINs and open</button></form>`}
 async function setupPins(f){const fd=new FormData(f),a=String(fd.get('a')).trim(),m=String(fd.get('m')).trim(),err=$('#serr');
- if(!/^\d{6,12}$/.test(a)||!/^\d{6,12}$/.test(m)){err.textContent='Use 6 to 12 digits for each PIN.';return}
+ if(!/^\d{4,12}$/.test(a)||!/^\d{4,12}$/.test(m)){err.textContent='Use 4 to 12 digits for each PIN.';return}
  if(a!==String(fd.get('a2')).trim()){err.textContent='The two admin PINs don’t match.';return}
  if(a===m){err.textContent='Admin and manager PINs must be different.';return}
  f.querySelector('[type=submit]').disabled=true;
@@ -1090,7 +1090,7 @@ async function setupPins(f){const fd=new FormData(f),a=String(fd.get('a')).trim(
 function forgotView(step,info){
  $('#main').innerHTML=step===2?`<form class="login" id="rf"><h1>Set a new admin PIN</h1><p class="mute">We emailed a 6-digit code to <b>${esc(info||'the owner’s Gmail')}</b>. It works for 15 minutes.</p>
  <label class="f"><span>Code from the email</span><input class="pin" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
- <label class="f"><span>New admin PIN (6–12 digits)</span><input class="pin" name="p1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" required></label>
+ <label class="f"><span>New admin PIN (4–12 digits)</span><input class="pin" name="p1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" required></label>
  <label class="f"><span>New admin PIN again</span><input class="pin" name="p2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" required></label>
  <p class="err" id="rerr"></p><button class="btn big" type="submit">Save new PIN and open</button><button type="button" class="lnk" data-act="forgotSend" style="justify-self:center">Send the code again</button><button type="button" class="lnk" data-act="toLogin" style="justify-self:center">Back to sign in</button><p class="vers">Salary Book v${APP_VERSION}</p></form>`
  :`<div class="login"><h1>Forgot admin PIN?</h1><p class="mute">We’ll email a one-time code to the Google account that owns the Salary Book (lalithanaturals Gmail). Use it to choose a new admin PIN. Your data and the manager PIN stay the same.</p>
@@ -1100,7 +1100,7 @@ function forgotView(step,info){
 async function forgotSend(a){if(a)a.disabled=true;try{const j=await api({action:'forgot'});forgotView(2,j.to);toast(j.again?'Code already sent — check your email':'Code sent — check your email')}catch(e){if(a)a.disabled=false;const el=$('#rerr');if(el)el.textContent=e instanceof TypeError||e.code==='net'?'Google hasn’t allowed the Salary Book to send email yet. The owner must open the Apps Script, choose authorize → Run and press Allow once. Then try again.':e.code==='error'&&/Unknown action/.test(e.message)?'The Google Script needs the latest update first.':e.message}}
 async function resetPin(f){const fd=new FormData(f),c=String(fd.get('code')).trim(),p1=String(fd.get('p1')).trim(),err=$('#rerr');
  if(!/^\d{6}$/.test(c)){err.textContent='Enter the 6-digit code from the email.';return}
- if(!/^\d{6,12}$/.test(p1)){err.textContent='Use 6 to 12 digits for the new PIN.';return}
+ if(!/^\d{4,12}$/.test(p1)){err.textContent='Use 4 to 12 digits for the new PIN.';return}
  if(p1!==String(fd.get('p2')).trim()){err.textContent='The two PINs don’t match.';return}
  f.querySelector('[type=submit]').disabled=true;
  try{await api({action:'resetAdmin',code:c,newPin:p1});SES.pin=p1;lsSet('lnsb_pin',p1);start(await api({action:'pull'}));toast('New admin PIN saved')}
@@ -1128,7 +1128,7 @@ async function login(f){const fd=new FormData(f),err=$('#lerr'),btn=f.querySelec
  const who=$('#lwho')?.value??'admin',pin=String($('#lf [name=pin]').value||'').trim(),otp=String(fd.get('otp')||'').trim();
  if(!who){err.textContent='Select your name.';return}
  if(Date.now()<pinWait){err.textContent=`Too many wrong tries. Wait ${Math.ceil((pinWait-Date.now())/1000)}s.`;return}
- btn.disabled=true;err.textContent='';
+ btn.disabled=true;err.textContent='';document.activeElement?.blur?.();
  try{
   if(who==='admin'||who==='mgr'){SES.pin=pin;SES.tok='';const j=await api({action:'pull'});if(fd.get('keep'))lsSet('lnsb_pin',pin);lsSet('lnsb_last',who);pinTries=0;start(j);if(j.role==='manager')welcome(j.who)}
   else{const j=await api({action:'login',sid:who,pin,otp:otp||undefined});SES.tok=j.tok;SES.pin='';ssSet('lnsb_tok',j.tok);lsSet('lnsb_last',who);pinTries=0;start(j);welcome(j.who)}

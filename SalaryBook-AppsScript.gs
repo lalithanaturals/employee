@@ -11,7 +11,7 @@
  * 2. Extensions > Apps Script. Delete what is in Code.gs and paste in
  *    EVERYTHING in this file.
  * 3. Leave ADMIN_PIN and MANAGER_PIN below as they are: the first time you
- *    open the app it asks you to choose both PINs (6–12 digits). You can
+ *    open the app it asks you to choose both PINs (4–12 digits). You can
  *    change them later from the app's Setup screen.
  * 4. Click Deploy > New deployment.
  *      - Gear icon next to "Select type" > Web app.
@@ -35,7 +35,7 @@
  * ------------------------------------------------------------------------
  */
 
-const SCRIPT_VERSION = '1.7.0';
+const SCRIPT_VERSION = '1.7.1';
 const ADMIN_PIN   = 'change-me-admin';
 const MANAGER_PIN = 'change-me-manager';
 const DOCS_FOLDER = 'LN Salary Book – Staff Documents';
@@ -66,7 +66,7 @@ function doPost(e) {
       try {
         if (!/^change-me/.test(pin_('ADMIN'))) return json_({ ok: false, error: 'PINs are already set' });
         const a = String(req.adminPin || ''), m = String(req.managerPin || '');
-        if (!/^\d{6,12}$/.test(a) || !/^\d{6,12}$/.test(m)) return json_({ ok: false, error: 'Use 6 to 12 digits for each PIN' });
+        if (!/^\d{4,12}$/.test(a) || !/^\d{4,12}$/.test(m)) return json_({ ok: false, error: 'Use 4 to 12 digits for each PIN' });
         if (a === m) return json_({ ok: false, error: 'Admin and manager PINs must be different' });
         const p = PropertiesService.getScriptProperties();
         p.setProperty('ADMIN_PIN', a); p.setProperty('MANAGER_PIN', m);
@@ -331,9 +331,10 @@ function restore_(docs) {
 }
 function setPin_(which, newPin) {
   if (which !== 'ADMIN' && which !== 'MANAGER') throw new Error('Unknown PIN');
-  if (!/^\d{6,12}$/.test(newPin)) throw new Error('Use 6 to 12 digits');
+  if (!/^\d{4,12}$/.test(newPin)) throw new Error('Use 4 to 12 digits');
   const other = pin_(which === 'ADMIN' ? 'MANAGER' : 'ADMIN');
   if (newPin === other) throw new Error('Admin and manager PINs must be different');
+  const st = staff_().find(x => hash_(newPin, x.salt) === x.hash); if (st) throw new Error('That PIN is already ' + st.name + '’s PIN. Choose another.');
   PropertiesService.getScriptProperties().setProperty(which + '_PIN', newPin);
   return { ok: true };
 }
@@ -367,8 +368,9 @@ function resetAdmin_(req) {
   if (tries > 5) { cache.remove('resetCode'); return { ok: false, error: 'Too many wrong codes. Ask for a new one.' }; }
   if (String(req.code || '').trim() !== code) return { ok: false, error: 'That code is not right.' };
   const pin = String(req.newPin || '');
-  if (!/^\d{6,12}$/.test(pin)) return { ok: false, error: 'Use 6 to 12 digits for the new PIN' };
+  if (!/^\d{4,12}$/.test(pin)) return { ok: false, error: 'Use 4 to 12 digits for the new PIN' };
   if (pin === pin_('MANAGER')) return { ok: false, error: 'Admin and manager PINs must be different' };
+  const st = staff_().find(x => hash_(pin, x.salt) === x.hash); if (st) return { ok: false, error: 'That PIN is already ' + st.name + '’s PIN. Choose another.' };
   PropertiesService.getScriptProperties().setProperty('ADMIN_PIN', pin);
   cache.remove('resetCode'); cache.remove('fails');
   return { ok: true };

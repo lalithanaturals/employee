@@ -75,6 +75,7 @@ The app shows its version on the sign-in screen and in **Setup → App version**
 | 1.8.0 | 13 Dec 2026 | New “CRED NeoPOP” themes on the Design page (lime, purple, orange): pure black, white 3D press buttons, coloured card edges, Bodoni amounts |
 | 1.9.0 | 13 Dec 2026 | NeoPOP themes in light and dark (Light / Dark / Auto), “Switch to Manager” button for the admin, “Log out” button for admin and managers |
 | 1.9.1 | 13 Dec 2026 | Smoother menu changes on phones: highlight slides on the GPU, page appears without blur effects, no heavy page snapshot |
+| 1.9.2 | 18 Dec 2026 | Sign-in screen closes straight after the PIN is accepted (no need to tap the background); admin and shared manager PINs can now be 4 to 12 digits (Google Script 1.7.1) |
 | 1.6.0 | 13 Dec 2026 | Design page: 28 themes (Salary Book, Vendor Payments, My House), sharp or rounded corners, 6 fonts, light/dark/auto, animation level; sharp edges by default; smoother page transitions, scroll reveal, loading shimmer |
 | 1.5.1 | 13 Dec 2026 | Clear message when Google hasn’t yet allowed reset emails |
 | 1.5.0 | 13 Dec 2026 | Forgot-PIN email reset; app and script versions shown in the app |
